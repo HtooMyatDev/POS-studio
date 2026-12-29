@@ -247,4 +247,4 @@ Set your OAuth provider callback URLs to:
 
 ## License
 
-MIT License.
+Licensed under the [MIT License](LICENSE).
