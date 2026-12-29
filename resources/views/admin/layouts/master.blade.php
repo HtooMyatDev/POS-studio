@@ -171,7 +171,7 @@
                         <button type="button" @click="profileOpen = !profileOpen"
                             class="flex cursor-pointer items-center gap-2.5 rounded-xl p-1.5 pr-3 ring-1 ring-slate-200/80 transition hover:bg-slate-50">
                             <img class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200"
-                                src="{{ asset(Auth::user()->profile ? 'profile/' . Auth::user()->profile : 'admin/img/undraw_profile.svg') }}"
+                                src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
                                 alt="{{ Auth::user()->name }}">
                             <div class="hidden text-left sm:block">
                                 <span class="block text-xs font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</span>

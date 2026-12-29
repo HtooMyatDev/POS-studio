@@ -162,8 +162,13 @@ Tests run against an isolated in-memory SQLite database (`:memory:`), so your lo
 | `ADMIN_EMAIL`                               | `superuser@gmail.com` | Initial super admin email (used by `DatabaseSeeder`)     |
 | `ADMIN_PASSWORD`                            | `superuser@91022`     | Initial super admin password (change in production!)     |
 | `RUN_SEEDER`                                | `false`               | Set to `true` in Docker to run `db:seed --force` on boot |
-| `SESSION_SECURE_COOKIE`                     | `false`               | Set to `true` on HTTPS production hosts                  |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | —                     | Optional Google OAuth credentials                        |
+| `SESSION_SECURE_COOKIE`                     | `false`               | Set to `true` on HTTPS production hosts                              |
+| `FILESYSTEM_DISK`                           | `local`               | Set to `r2` in production for persistent Cloudflare R2 uploads       |
+| `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` | —                   | Cloudflare R2 API token credentials                                  |
+| `AWS_BUCKET`                                | —                     | Cloudflare R2 bucket name (e.g. `pos-studio-media`)                  |
+| `AWS_ENDPOINT`                              | —                     | R2 S3 endpoint (`https://<account-id>.r2.cloudflarestorage.com`)     |
+| `AWS_URL`                                   | —                     | R2 public URL (`https://pub-xxxx.r2.dev` or custom domain)           |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | —                     | Optional Google OAuth credentials                                    |
 | `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | —                     | Optional GitHub OAuth credentials                        |
 
 ---
@@ -190,7 +195,7 @@ This project ships with a production [`Dockerfile`](Dockerfile), [`docker/entryp
         - `ADMIN_EMAIL` & `ADMIN_PASSWORD`: your production super admin credentials
     - Deploy! The container automatically runs migrations, seeds your initial super admin (idempotently), caches config/routes/views, and serves via Apache on `$PORT`.
 
-> **Note:** Free container tiers spin down after inactivity (cold start ~50s) and use ephemeral local disks, so uploaded images (`public/products`, `public/payslip`, `public/profile`) reset on redeploy unless moved to S3, Cloudflare R2, or Cloudinary.
+> **Persistent Media Storage:** Set `FILESYSTEM_DISK=r2` along with the Cloudflare R2 environment variables above so uploaded product photos, payslips, and profile avatars persist across redeploys (free tier: 10 GB storage, $0 egress).
 
 ### Optional OAuth Callback URLs
 

@@ -16,7 +16,7 @@
                 @csrf
 
                 <div class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-5 sm:flex-row">
-                    <img src="{{ asset(Auth::user()->profile ? 'profile/' . Auth::user()->profile : 'admin/img/undraw_profile.svg') }}"
+                    <img src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
                         id="output" alt="Avatar"
                         class="h-20 w-20 shrink-0 rounded-2xl bg-white object-cover ring-1 ring-slate-200">
                     <div class="w-full space-y-1.5 text-center sm:text-left">

@@ -9,7 +9,7 @@
             <div class="px-6 pb-8 sm:px-8">
                 <div class="-mt-12 flex flex-col items-start gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div class="flex items-end gap-4">
-                        <img src="{{ asset(Auth::user()->profile ? 'profile/' . Auth::user()->profile : 'admin/img/undraw_profile.svg') }}"
+                        <img src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
                             alt="{{ Auth::user()->name }}"
                             class="h-24 w-24 rounded-2xl bg-white object-cover shadow-md ring-4 ring-white">
                         <div class="pb-1">

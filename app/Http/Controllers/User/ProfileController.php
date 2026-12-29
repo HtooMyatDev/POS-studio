@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -27,12 +28,8 @@ class ProfileController extends Controller
         $userData = $this->getUserData($request);
 
         if ($request->hasFile('image')) {
-            if (Auth::user()->profile && file_exists(public_path('profile/' . Auth::user()->profile))) {
-                unlink(public_path('profile/' . Auth::user()->profile));
-            }
-            $fileName = uniqid() . $request->file('image')->getClientOriginalName();
-            $request->file('image')->move(public_path('profile'), $fileName);
-            $userData['profile'] = $fileName;
+            Media::delete(Auth::user()->profile, 'profile');
+            $userData['profile'] = Media::upload($request->file('image'), 'profile');
         } else {
             $userData['profile'] = Auth::user()->profile;
         }

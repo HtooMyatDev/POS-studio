@@ -20,7 +20,7 @@
             <div class="grid grid-cols-1 lg:grid-cols-12">
                 <div class="bg-slate-100 p-6 lg:col-span-6 lg:p-8">
                     <div class="aspect-square overflow-hidden rounded-2xl bg-white shadow-xs">
-                        <img src="{{ asset('products/' . $data->photo) }}" alt="{{ $data->name }}"
+                        <img src="{{ \App\Support\Media::url($data->photo, 'products') }}" alt="{{ $data->name }}"
                             class="h-full w-full object-cover">
                     </div>
                 </div>
@@ -114,7 +114,7 @@
                     @forelse ($comments as $comment)
                         <div class="flex items-start justify-between gap-4 rounded-xl bg-slate-50/70 p-4 ring-1 ring-slate-200/60">
                             <div class="flex items-start gap-3.5">
-                                <img src="{{ asset($comment->profile ? 'profile/' . $comment->profile : 'admin/img/undraw_profile.svg') }}"
+                                <img src="{{ \App\Support\Media::url($comment->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
                                     alt="{{ $comment->name }}" class="h-10 w-10 shrink-0 rounded-full object-cover ring-1 ring-slate-200">
                                 <div>
                                     <div class="flex items-center gap-2">
@@ -163,7 +163,7 @@
                         <a href="{{ route('product#detail', $item->id) }}"
                             class="group overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:shadow-md">
                             <div class="aspect-[4/3] overflow-hidden bg-slate-100">
-                                <img src="{{ asset('products/' . $item->photo) }}" alt="{{ $item->name }}"
+                                <img src="{{ \App\Support\Media::url($item->photo, 'products') }}" alt="{{ $item->name }}"
                                     class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                             </div>
                             <div class="p-4">

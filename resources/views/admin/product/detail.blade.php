@@ -12,7 +12,7 @@
         <div class="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80">
             <div class="grid grid-cols-1 md:grid-cols-2">
                 <div class="bg-slate-100 p-6 flex items-center justify-center">
-                    <img src="{{ asset('products/' . $data->photo) }}" alt="{{ $data->name }}"
+                    <img src="{{ \App\Support\Media::url($data->photo, 'products') }}" alt="{{ $data->name }}"
                         class="max-h-96 w-full rounded-xl object-cover shadow-xs">
                 </div>
                 <div class="flex flex-col justify-between p-6 sm:p-8">

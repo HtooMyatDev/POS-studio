@@ -137,7 +137,7 @@
                 <div class="divide-y divide-slate-100 p-4">
                     @forelse ($lowStockProducts as $product)
                         <div class="flex items-center gap-3 py-3 first:pt-1 last:pb-1">
-                            <img src="{{ asset('products/' . $product->photo) }}" alt="{{ $product->name }}"
+                            <img src="{{ \App\Support\Media::url($product->photo, 'products') }}" alt="{{ $product->name }}"
                                 class="h-11 w-11 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">
                             <div class="min-w-0 flex-1">
                                 <a href="{{ route('updatePage', $product->id) }}" class="block truncate text-sm font-semibold text-slate-900 hover:text-emerald-600">

@@ -51,7 +51,7 @@
                             <tr class="transition hover:bg-slate-50/60">
                                 <td class="px-6 py-3.5">
                                     <div class="flex items-center gap-3.5">
-                                        <img src="{{ asset('products/' . $item->photo) }}" alt="{{ $item->name }}"
+                                        <img src="{{ \App\Support\Media::url($item->photo, 'products') }}" alt="{{ $item->name }}"
                                             class="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">
                                         <span class="font-semibold text-slate-900">{{ $item->name }}</span>
                                     </div>

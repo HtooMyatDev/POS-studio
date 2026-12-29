@@ -98,7 +98,7 @@
                 @foreach ($products as $item)
                     <article class="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:shadow-md">
                         <a href="{{ route('product#detail', $item->id) }}" class="relative block aspect-[4/3] overflow-hidden bg-slate-100">
-                            <img src="{{ asset('products/' . $item->photo) }}" alt="{{ $item->name }}"
+                            <img src="{{ \App\Support\Media::url($item->photo, 'products') }}" alt="{{ $item->name }}"
                                 class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
                             @if ($item->category_name)
                                 <span class="absolute top-3 left-3 rounded-full bg-white/90 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 shadow-xs backdrop-blur-xs">

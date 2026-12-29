@@ -80,8 +80,8 @@
                     </dl>
                     <div class="mt-4">
                         <p class="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">Payslip Image</p>
-                        <a href="{{ asset('payslip/' . $paymentHistory->payslip_image) }}" target="_blank" class="block overflow-hidden rounded-xl ring-1 ring-slate-200">
-                            <img src="{{ asset('payslip/' . $paymentHistory->payslip_image) }}" alt="Payslip"
+                        <a href="{{ \App\Support\Media::url($paymentHistory->payslip_image, 'payslip') }}" target="_blank" class="block overflow-hidden rounded-xl ring-1 ring-slate-200">
+                            <img src="{{ \App\Support\Media::url($paymentHistory->payslip_image, 'payslip') }}" alt="Payslip"
                                 class="max-h-64 w-full bg-slate-50 object-contain">
                         </a>
                     </div>
@@ -112,7 +112,7 @@
                             <tr>
                                 <td class="px-6 py-3.5">
                                     <div class="flex items-center gap-3">
-                                        <img src="{{ asset('products/' . ($item->product_photo ?? '')) }}" alt="{{ $item->product_name ?? 'Deleted product' }}"
+                                        <img src="{{ \App\Support\Media::url($item->product_photo, 'products', 'master/images.png') }}" alt="{{ $item->product_name ?? 'Deleted product' }}"
                                             class="h-12 w-12 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">
                                         <span class="font-semibold text-slate-900">{{ $item->product_name ?? 'Deleted product' }}</span>
                                     </div>

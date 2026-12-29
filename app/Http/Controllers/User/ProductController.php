@@ -12,6 +12,7 @@ use App\Models\Payment;
 use App\Models\PaymentHistory;
 use App\Models\Product;
 use App\Models\Rating;
+use App\Support\Media;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
@@ -185,8 +186,7 @@ class ProductController extends Controller
         $orderCode = $orderCart[0]['order_code'];
         $totalAmt = $orderCart[0]['total_amt'];
 
-        $fileName = uniqid() . $request->file('payslip')->getClientOriginalName();
-        $request->file('payslip')->move(public_path('payslip'), $fileName);
+        $fileName = Media::upload($request->file('payslip'), 'payslip');
 
         DB::transaction(function () use ($request, $orderCart, $orderCode, $totalAmt, $fileName) {
             PaymentHistory::create([

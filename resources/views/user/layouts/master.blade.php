@@ -80,7 +80,7 @@
                     <button type="button" @click="profileOpen = !profileOpen"
                         class="flex cursor-pointer items-center gap-2 rounded-xl p-1 pr-2.5 ring-1 ring-slate-200/80 transition hover:bg-slate-50">
                         <img class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200"
-                            src="{{ asset(Auth::user()->profile ? 'profile/' . Auth::user()->profile : 'admin/img/undraw_profile.svg') }}"
+                            src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
                             alt="{{ Auth::user()->name }}">
                         <span class="max-w-28 truncate text-sm font-medium text-slate-800">{{ Auth::user()->name ?? Auth::user()->nickname }}</span>
                         <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>

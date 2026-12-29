@@ -12,6 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class PosWorkflowTest extends TestCase
@@ -274,5 +275,55 @@ class PosWorkflowTest extends TestCase
             'newPassword' => 'secret123',
             'confirmPassword' => 'secret123',
         ])->assertSessionHasErrors('oldPassword');
+    }
+
+    public function test_product_uploads_and_deletes_use_r2_disk_when_configured(): void
+    {
+        Storage::fake('r2');
+        config([
+            'filesystems.default' => 'r2',
+            'filesystems.disks.r2.url' => 'https://pub-test.r2.dev',
+        ]);
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Merch']);
+
+        $this->actingAs($admin)->post(route('createProduct'), [
+            'name' => 'POS Tote Bag',
+            'price' => 12000,
+            'stock' => 15,
+            'categoryId' => $category->id,
+            'description' => 'Canvas tote bag',
+            'photo' => $this->createImage('tote-bag.png'),
+        ])->assertRedirect(route('productList'));
+
+        $product = Product::where('name', 'POS Tote Bag')->firstOrFail();
+        $firstPhoto = $product->photo;
+
+        Storage::disk('r2')->assertExists('products/' . $firstPhoto);
+
+        $this->actingAs($admin)->get(route('productList'))
+            ->assertOk()
+            ->assertSee('https://pub-test.r2.dev/products/' . $firstPhoto, false);
+
+        $this->actingAs($admin)->post(route('update'), [
+            'productId' => $product->id,
+            'oldImage' => $firstPhoto,
+            'name' => 'POS Tote Bag',
+            'price' => 13000,
+            'stock' => 15,
+            'categoryId' => $category->id,
+            'description' => 'Updated canvas tote bag',
+            'photo' => $this->createImage('tote-bag-v2.png'),
+        ])->assertRedirect(route('productList'));
+
+        $secondPhoto = $product->fresh()->photo;
+        $this->assertNotSame($firstPhoto, $secondPhoto);
+        Storage::disk('r2')->assertMissing('products/' . $firstPhoto);
+        Storage::disk('r2')->assertExists('products/' . $secondPhoto);
+
+        $this->actingAs($admin)->get(route('productDelete', $product->id))
+            ->assertRedirect();
+        Storage::disk('r2')->assertMissing('products/' . $secondPhoto);
     }
 }

@@ -32,7 +32,7 @@
                                     <tr data-product-id="{{ $item->product_id }}" data-cart-id="{{ $item->cart_id }}" data-price="{{ $item->price }}">
                                         <td class="px-6 py-4">
                                             <div class="flex items-center gap-3.5">
-                                                <img src="{{ asset('products/' . $item->photo) }}" alt="{{ $item->name }}"
+                                                <img src="{{ \App\Support\Media::url($item->photo, 'products') }}" alt="{{ $item->name }}"
                                                     class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">
                                                 <div>
                                                     <a href="{{ route('product#detail', $item->product_id) }}" class="font-semibold text-slate-900 hover:text-emerald-600">

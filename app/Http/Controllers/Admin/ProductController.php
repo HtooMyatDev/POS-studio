@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
+use App\Support\Media;
 use Illuminate\Http\Request;
 use RealRashid\SweetAlert\Facades\Alert;
 
@@ -40,9 +41,7 @@ class ProductController extends Controller
         $data = $this->getProductData($request);
 
         if ($request->hasFile('photo')) {
-            $filename = uniqid() . $request->file('photo')->getClientOriginalName();
-            $request->file('photo')->move(public_path('products'), $filename);
-            $data['photo'] = $filename;
+            $data['photo'] = Media::upload($request->file('photo'), 'products');
         }
 
         Product::create($data);
@@ -67,12 +66,8 @@ class ProductController extends Controller
         $data = $this->getProductData($request);
 
         if ($request->hasFile('photo')) {
-            if (! empty($request->oldImage) && file_exists(public_path('products/' . $request->oldImage))) {
-                unlink(public_path('products/' . $request->oldImage));
-            }
-            $filename = uniqid() . $request->file('photo')->getClientOriginalName();
-            $request->file('photo')->move(public_path('products'), $filename);
-            $data['photo'] = $filename;
+            Media::delete($product->photo, 'products');
+            $data['photo'] = Media::upload($request->file('photo'), 'products');
         } else {
             $data['photo'] = $product->photo;
         }
@@ -90,9 +85,7 @@ class ProductController extends Controller
             return back();
         }
 
-        if ($data->photo && file_exists(public_path('products/' . $data->photo))) {
-            unlink(public_path('products/' . $data->photo));
-        }
+        Media::delete($data->photo, 'products');
 
         $data->delete();
         Alert::success('Product Deleted', 'Product deleted successfully.');

@@ -39,3 +39,19 @@ services:
         sync: false # Set your initial super admin email
       - key: ADMIN_PASSWORD
         sync: false # Set a strong initial super admin password
+      - key: FILESYSTEM_DISK
+        value: r2
+      - key: AWS_DEFAULT_REGION
+        value: auto
+      - key: AWS_USE_PATH_STYLE_ENDPOINT
+        value: "false"
+      - key: AWS_ACCESS_KEY_ID
+        sync: false # Cloudflare R2 Access Key ID
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false # Cloudflare R2 Secret Access Key
+      - key: AWS_BUCKET
+        sync: false # Cloudflare R2 bucket name (e.g. pos-studio-media)
+      - key: AWS_ENDPOINT
+        sync: false # https://<account-id>.r2.cloudflarestorage.com
+      - key: AWS_URL
+        sync: false # https://pub-xxxx.r2.dev (or custom domain)

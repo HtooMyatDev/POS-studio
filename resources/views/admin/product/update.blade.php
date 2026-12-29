@@ -19,7 +19,7 @@
                 <input type="hidden" name="productId" value="{{ $products->id }}">
 
                 <div class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-5 sm:flex-row">
-                    <img src="{{ asset('products/' . $products->photo) }}" id="output" alt="{{ $products->name }}"
+                    <img src="{{ \App\Support\Media::url($products->photo, 'products') }}" id="output" alt="{{ $products->name }}"
                         class="h-28 w-28 shrink-0 rounded-xl bg-white object-cover ring-1 ring-slate-200">
                     <div class="w-full space-y-2 text-center sm:text-left">
                         <label for="photo" class="block text-sm font-semibold text-slate-700">Replace Image (optional)</label>
