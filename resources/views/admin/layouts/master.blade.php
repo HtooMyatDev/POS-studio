@@ -28,7 +28,7 @@
             class="fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white text-slate-600 transition-transform duration-200 ease-out lg:static lg:translate-x-0">
             {{-- Brand --}}
             <div class="flex h-16 items-center justify-between border-b border-slate-200/80 px-5">
-                <a href="{{ route('adminHome') }}" class="flex items-center gap-3">
+                <a href="{{ route('adminHome') }}" data-prefetch class="flex items-center gap-3">
                     <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
@@ -50,7 +50,7 @@
             <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5 text-sm font-medium">
                 <div class="space-y-1">
                     <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Overview</p>
-                    <a href="{{ route('adminHome') }}"
+                    <a href="{{ route('adminHome') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('adminHome') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
                         <span>Dashboard</span>
@@ -59,17 +59,17 @@
 
                 <div class="space-y-1">
                     <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Catalog</p>
-                    <a href="{{ route('list') }}"
+                    <a href="{{ route('list') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('list', 'updateCategoryPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
                         <span>Categories</span>
                     </a>
-                    <a href="{{ route('createProductPage') }}"
+                    <a href="{{ route('createProductPage') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('createProductPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
                         <span>Add Product</span>
                     </a>
-                    <a href="{{ route('productList') }}"
+                    <a href="{{ route('productList') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('productList', 'productDetail', 'updatePage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                         <span>Products</span>
@@ -78,12 +78,12 @@
 
                 <div class="space-y-1">
                     <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Sales</p>
-                    <a href="{{ route('orderList') }}"
+                    <a href="{{ route('orderList') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('orderList', 'orderDetail') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                         <span>Order Board</span>
                     </a>
-                    <a href="{{ route('saleInfo') }}"
+                    <a href="{{ route('saleInfo') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('saleInfo') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
                         <span>Sale Information</span>
@@ -93,17 +93,17 @@
                 @if (Auth::user()->role === 'superadmin')
                     <div class="space-y-1">
                         <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Administration</p>
-                        <a href="{{ route('paymentPage') }}"
+                        <a href="{{ route('paymentPage') }}" data-prefetch
                             class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('paymentPage', 'editPaymentPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                             <span>Payment Methods</span>
                         </a>
-                        <a href="{{ route('adminList') }}"
+                        <a href="{{ route('adminList') }}" data-prefetch
                             class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('adminList', 'addAdminPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
                             <span>Admin Accounts</span>
                         </a>
-                        <a href="{{ route('userList') }}"
+                        <a href="{{ route('userList') }}" data-prefetch
                             class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('userList') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                             <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
                             <span>Customers</span>
@@ -113,12 +113,12 @@
 
                 <div class="space-y-1">
                     <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Account</p>
-                    <a href="{{ route('accountProfile') }}"
+                    <a href="{{ route('accountProfile') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('accountProfile', 'editProfile') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                         <span>Profile</span>
                     </a>
-                    <a href="{{ route('passwordChangePage') }}"
+                    <a href="{{ route('passwordChangePage') }}" data-prefetch
                         class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('passwordChangePage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
                         <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                         <span>Change Password</span>
@@ -184,21 +184,21 @@
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</p>
                                 <p class="truncate text-xs text-slate-500">{{ Auth::user()->email }}</p>
                             </div>
-                            <a href="{{ route('accountProfile') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <a href="{{ route('accountProfile') }}" data-prefetch class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                                 <span>Account Profile</span>
                             </a>
                             @if (Auth::user()->role === 'superadmin')
-                                <a href="{{ route('addAdminPage') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <a href="{{ route('addAdminPage') }}" data-prefetch class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                                     <span>Add Admin Account</span>
                                 </a>
-                                <a href="{{ route('adminList') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <a href="{{ route('adminList') }}" data-prefetch class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                                     <span>Admin List</span>
                                 </a>
-                                <a href="{{ route('userList') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <a href="{{ route('userList') }}" data-prefetch class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                                     <span>Customer List</span>
                                 </a>
                             @endif
-                            <a href="{{ route('passwordChangePage') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                            <a href="{{ route('passwordChangePage') }}" data-prefetch class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                                 <span>Change Password</span>
                             </a>
                             <div class="my-1 border-t border-slate-100"></div>

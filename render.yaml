@@ -21,12 +21,14 @@ services:
         value: pgsql # Recommended with Neon or Supabase free PostgreSQL
       - key: DB_URL
         sync: false # Paste your PostgreSQL connection string here
+      - key: BCRYPT_ROUNDS
+        value: "10"
       - key: SESSION_DRIVER
-        value: database
+        value: cookie
       - key: SESSION_SECURE_COOKIE
         value: "true"
       - key: CACHE_STORE
-        value: database
+        value: file
       - key: QUEUE_CONNECTION
         value: database
       - key: RUN_SEEDER

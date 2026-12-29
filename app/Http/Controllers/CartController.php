@@ -7,6 +7,7 @@ use App\Models\Cart;
 use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class CartController extends Controller
@@ -56,6 +57,7 @@ class CartController extends Controller
         }
 
         $this->actionLog($validated['productId'], 'add to cart');
+        Cache::forget('cart_count_' . Auth::id());
         Alert::success('Added to Cart', 'Item added to your shopping cart.');
 
         return back();
@@ -70,6 +72,8 @@ class CartController extends Controller
         Cart::where('id', $validated['cartId'])
             ->where('user_id', Auth::id())
             ->delete();
+
+        Cache::forget('cart_count_' . Auth::id());
 
         return response()->json(['status' => 'success'], 200);
     }

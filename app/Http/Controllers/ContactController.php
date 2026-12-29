@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Contact;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class ContactController extends Controller
@@ -22,6 +23,8 @@ class ContactController extends Controller
             'title' => $request->title,
             'message' => $request->message,
         ]);
+
+        Cache::forget('admin_contacts_inbox');
 
         Alert::success('Message Sent!','Message has been sent Successfully!');
         return to_route('contact#page');

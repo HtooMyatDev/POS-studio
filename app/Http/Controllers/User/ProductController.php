@@ -14,6 +14,7 @@ use App\Models\Product;
 use App\Models\Rating;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
@@ -216,6 +217,7 @@ class ProductController extends Controller
         });
 
         Session::forget('storeCart');
+        Cache::forget('cart_count_' . Auth::id());
         Alert::success('Order Placed', 'Your order has been submitted and is awaiting confirmation.');
 
         return to_route('product#orderList');
