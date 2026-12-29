@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Support\Media;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use RealRashid\SweetAlert\Facades\Alert;
 
 class ProductController extends Controller
@@ -117,9 +118,14 @@ class ProductController extends Controller
     private function productValidation($request, $action)
     {
         $rules = [
-            'name' => 'required|string|max:150|unique:products,name,' . $request->productId,
-            'price' => 'required|numeric|min:0',
-            'categoryId' => 'required|exists:categories,id',
+            'name' => [
+                'required',
+                'string',
+                'max:150',
+                Rule::unique('products', 'name')->ignore($action === 'update' ? $request->productId : null),
+            ],
+            'price' => 'required|integer|min:0',
+            'categoryId' => 'required|integer|exists:categories,id',
             'description' => 'required|string|max:2000',
             'stock' => 'required|integer|min:0|max:99999',
         ];

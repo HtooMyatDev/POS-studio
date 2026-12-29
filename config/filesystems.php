@@ -1,5 +1,13 @@
 <?php
 
+$r2Endpoint = env('AWS_ENDPOINT');
+if (is_string($r2Endpoint) && $r2Endpoint !== '') {
+    $parts = parse_url($r2Endpoint);
+    if (! empty($parts['scheme']) && ! empty($parts['host'])) {
+        $r2Endpoint = $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    }
+}
+
 return [
 
     /*
@@ -63,8 +71,8 @@ return [
             'region' => env('AWS_DEFAULT_REGION', 'auto'),
             'bucket' => env('AWS_BUCKET'),
             'url' => env('AWS_URL'),
-            'endpoint' => env('AWS_ENDPOINT'),
-            'use_path_style_endpoint' => env('AWS_USE_PATH_STYLE_ENDPOINT', false),
+            'endpoint' => $r2Endpoint,
+            'use_path_style_endpoint' => true,
             'request_checksum_calculation' => 'when_required',
             'response_checksum_validation' => 'when_required',
             'throw' => true,

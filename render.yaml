@@ -44,7 +44,7 @@ services:
       - key: AWS_DEFAULT_REGION
         value: auto
       - key: AWS_USE_PATH_STYLE_ENDPOINT
-        value: "false"
+        value: "true"
       - key: AWS_ACCESS_KEY_ID
         sync: false # Cloudflare R2 Access Key ID
       - key: AWS_SECRET_ACCESS_KEY
