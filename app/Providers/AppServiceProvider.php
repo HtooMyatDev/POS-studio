@@ -4,8 +4,8 @@ namespace App\Providers;
 
 use App\Models\Cart;
 use App\Models\Contact;
-use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -24,17 +24,24 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Paginator::useBootstrap();
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
 
-        View::composer("*", function ($view) {
-
-            $contacts = Contact::select('contacts.message', 'contacts.title', 'contacts.created_at', "users.name")
+        View::composer('admin.layouts.master', function ($view) {
+            $contacts = Contact::select('contacts.message', 'contacts.title', 'contacts.created_at', 'users.name')
                 ->leftJoin('users', 'users.id', 'contacts.user_id')
                 ->get();
 
-            $carts = Cart::get();
+            $view->with('contacts', $contacts);
+        });
 
-            $view->with(['contacts' => $contacts, 'carts' => $carts]);
+        View::composer('user.layouts.master', function ($view) {
+            $carts = Auth::check()
+                ? Cart::where('user_id', Auth::id())->get()
+                : collect();
+
+            $view->with('carts', $carts);
         });
 
 

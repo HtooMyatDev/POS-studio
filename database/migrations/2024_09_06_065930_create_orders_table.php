@@ -15,10 +15,10 @@ return new class extends Migration {
             $table->integer('user_id');
             $table->integer('product_id');
             $table->integer('count');
-            $table->boolean('status');
+            $table->tinyInteger('status')->default(0);
             $table->string('order_code');
-            $table->string(column: 'confirmed_by');
-            $table->string(column: 'decline_by');
+            $table->string('confirmed_by')->nullable();
+            $table->string('decline_by')->nullable();
             $table->timestamps();
         });
     }

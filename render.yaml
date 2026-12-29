@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: pos-studio
+    runtime: docker
+    plan: free
+    healthCheckPath: /up
+    envVars:
+      - key: APP_NAME
+        value: POS Studio
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: "false"
+      - key: APP_KEY
+        generateValue: true
+      - key: APP_URL
+        sync: false # Set to your Render URL, e.g. https://pos-studio.onrender.com
+      - key: LOG_CHANNEL
+        value: stderr
+      - key: DB_CONNECTION
+        value: pgsql # Recommended with Neon or Supabase free PostgreSQL
+      - key: DB_URL
+        sync: false # Paste your PostgreSQL connection string here
+      - key: SESSION_DRIVER
+        value: database
+      - key: SESSION_SECURE_COOKIE
+        value: "true"
+      - key: CACHE_STORE
+        value: database
+      - key: QUEUE_CONNECTION
+        value: database
+      - key: RUN_SEEDER
+        value: "true"
+      - key: ADMIN_NAME
+        value: Super Admin
+      - key: ADMIN_EMAIL
+        sync: false # Set your initial super admin email
+      - key: ADMIN_PASSWORD
+        sync: false # Set a strong initial super admin password

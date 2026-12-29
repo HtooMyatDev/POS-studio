@@ -2,9 +2,9 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
-use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use RealRashid\SweetAlert\Facades\Alert;
@@ -21,14 +21,17 @@ class ProfileController extends Controller
         $this->validatePassword($request);
 
         $currentLoginPassword = Auth::user()->password;
-        if (Hash::check($request->oldPassword, $currentLoginPassword)) {
-
-            User::where('id', Auth::user()->id)->update([
-                'password' => Hash::make($request->newPassword)
-            ]);
-            return to_route('adminHome');
+        if (! Hash::check($request->oldPassword, $currentLoginPassword)) {
+            return back()->withErrors(['oldPassword' => 'The current password is incorrect.']);
         }
-        return back();
+
+        User::where('id', Auth::id())->update([
+            'password' => Hash::make($request->newPassword),
+        ]);
+
+        Alert::success('Password Changed', 'Your password has been updated.');
+
+        return to_route('adminHome');
     }
 
     public function profile()
@@ -47,22 +50,19 @@ class ProfileController extends Controller
         $data = $this->requestProfileData($request);
 
         if ($request->hasFile('image')) {
-            if (Auth::user()->profile != null) {
-                if (file_exists(public_path('profile/' . Auth::user()->profile))) {
-                    unlink(public_path('profile/' . Auth::user()->profile));
-                }
+            if (Auth::user()->profile && file_exists(public_path('profile/' . Auth::user()->profile))) {
+                unlink(public_path('profile/' . Auth::user()->profile));
             }
             $fileName = uniqid() . $request->file('image')->getClientOriginalName();
-            $request->file('image')->move(public_path() . '/profile/', $fileName);
-
+            $request->file('image')->move(public_path('profile'), $fileName);
             $data['profile'] = $fileName;
         } else {
             $data['profile'] = Auth::user()->profile;
         }
 
-        User::where('id', Auth::user()->id)->update($data);
+        User::where('id', Auth::id())->update($data);
 
-        Alert::success('Account Update', 'Account Updated Successfully!');
+        Alert::success('Account Updated', 'Your profile has been updated successfully.');
 
         return to_route('accountProfile');
     }
@@ -76,28 +76,26 @@ class ProfileController extends Controller
             'address' => $request->address,
         ];
     }
+
     private function checkProfileValidation($request)
     {
-        $validationRules = [
-            'name' => 'required',
-            'email' => 'required|unique:users,email,' . Auth::user()->id,
-            'phone' => 'required|unique:users,phone,' . Auth::user()->id,
-            'profile' => 'mimes:jpg,png,jpeg,svg,psd',
-        ];
-        $request->validate($validationRules);
+        $request->validate([
+            'name' => 'required|string|max:100',
+            'email' => 'required|email|unique:users,email,' . Auth::id(),
+            'phone' => 'nullable|string|max:30|unique:users,phone,' . Auth::id(),
+            'address' => 'nullable|string|max:255',
+            'image' => 'nullable|image|mimes:jpg,png,jpeg,webp|max:2048',
+        ]);
     }
+
     private function validatePassword($request)
     {
-        $validationRules = [
+        $request->validate([
             'oldPassword' => 'required',
-            'newPassword' => 'required|min:6|max:15',
-            'confirmPassword' => 'required|same:newPassword|min:6|max:15',
-        ];
-
-        $validationMessages = [
-            'confirmPassword.same' => 'Ty chr mhn ag lote ha',
-        ];
-
-        $request->validate($validationRules, $validationMessages);
+            'newPassword' => 'required|min:6|max:64',
+            'confirmPassword' => 'required|same:newPassword',
+        ], [
+            'confirmPassword.same' => 'The confirmation password does not match.',
+        ]);
     }
 }

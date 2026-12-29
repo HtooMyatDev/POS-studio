@@ -16,9 +16,14 @@ class UserMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::user()->role == "user") {
+        if (! Auth::check()) {
+            return to_route('login');
+        }
+
+        if (Auth::user()->role === 'user') {
             return $next($request);
         }
-        return back();
+
+        return to_route('adminHome');
     }
 }

@@ -27,7 +27,49 @@ class AuthenticationTest extends TestCase
         ]);
 
         $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $response->assertRedirect(route('userHome'));
+    }
+
+    public function test_admins_are_redirected_to_admin_home_after_login(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $response = $this->post('/login', [
+            'email' => $admin->email,
+            'password' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $response->assertRedirect(route('adminHome'));
+    }
+
+    public function test_guests_are_redirected_to_login_from_protected_routes(): void
+    {
+        $this->get('/admin/home')->assertRedirect('/login');
+        $this->get('/user/home')->assertRedirect('/login');
+    }
+
+    public function test_users_cannot_access_admin_routes(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($user)->get('/admin/home')->assertRedirect(route('userHome'));
+    }
+
+    public function test_admins_cannot_access_superadmin_routes(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($admin)->get('/admin/profile/adminList')->assertRedirect(route('adminHome'));
+    }
+
+    public function test_authenticated_users_are_redirected_from_login_by_role(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->actingAs($user)->get('/login')->assertRedirect(route('userHome'));
+        $this->actingAs($admin)->get('/login')->assertRedirect(route('adminHome'));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void

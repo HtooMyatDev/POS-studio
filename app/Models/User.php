@@ -22,12 +22,12 @@ class User extends Authenticatable
         'email',
         'password',
         'phone',
+        'address',
         'provider',
         'provider_id',
         'provider_token',
         'profile',
         'role',
-        'password',
     ];
 
     /**
@@ -36,7 +36,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $hidden = [
-
+        'password',
         'remember_token',
     ];
 

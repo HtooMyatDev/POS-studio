@@ -1,229 +1,189 @@
 @extends('user.layouts.master')
 
+@section('title', 'Shopping Cart')
+
 @section('content')
-    <!-- Modal Search Start -->
-    <div class="modal fade" id="searchModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-fullscreen">
-            <div class="modal-content rounded-0">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="exampleModalLabel">Search by keyword</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <div class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        <div class="mb-8 flex items-center justify-between">
+            <div>
+                <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">Shopping Cart</h1>
+                <p class="mt-1 text-sm text-slate-500">Review your items and adjust quantities before checkout.</p>
+            </div>
+            <a href="{{ route('userHome') }}" class="text-sm font-semibold text-emerald-600 hover:underline">&larr; Continue shopping</a>
+        </div>
+
+        @if ($products->count() > 0)
+            <div class="grid grid-cols-1 gap-8 lg:grid-cols-12">
+                {{-- Cart Table --}}
+                <div class="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80 lg:col-span-8">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm" id="productTable">
+                            <thead class="bg-slate-50/80 text-xs font-semibold tracking-wider text-slate-500 uppercase">
+                                <tr>
+                                    <th class="px-6 py-3.5">Product</th>
+                                    <th class="px-6 py-3.5">Price</th>
+                                    <th class="px-6 py-3.5">Quantity</th>
+                                    <th class="px-6 py-3.5">Total</th>
+                                    <th class="px-6 py-3.5 text-right">Remove</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                                @foreach ($products as $item)
+                                    <tr data-product-id="{{ $item->product_id }}" data-cart-id="{{ $item->cart_id }}" data-price="{{ $item->price }}">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3.5">
+                                                <img src="{{ asset('products/' . $item->photo) }}" alt="{{ $item->name }}"
+                                                    class="h-14 w-14 shrink-0 rounded-xl object-cover ring-1 ring-slate-200">
+                                                <div>
+                                                    <a href="{{ route('product#detail', $item->product_id) }}" class="font-semibold text-slate-900 hover:text-emerald-600">
+                                                        {{ $item->name }}
+                                                    </a>
+                                                    <p class="text-xs text-slate-400">{{ $item->stock }} available</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 font-medium text-slate-700">{{ number_format($item->price) }} MMK</td>
+                                        <td class="px-6 py-4">
+                                            <div class="inline-flex items-center rounded-xl bg-slate-50 ring-1 ring-slate-200">
+                                                <button type="button" class="btn-minus cursor-pointer px-3 py-1.5 text-slate-600 hover:text-slate-900">&minus;</button>
+                                                <input type="number" min="1" max="{{ max(1, $item->stock) }}" value="{{ $item->qty }}"
+                                                    class="qty w-12 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 focus:ring-0">
+                                                <button type="button" class="btn-plus cursor-pointer px-3 py-1.5 text-slate-600 hover:text-slate-900">+</button>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4 font-bold text-slate-900 line-total">{{ number_format($item->price * $item->qty) }} MMK</td>
+                                        <td class="px-6 py-4 text-right">
+                                            <button type="button" class="btn-remove cursor-pointer rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600" aria-label="Remove item">
+                                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="modal-body d-flex align-items-center">
-                    <div class="input-group w-75 mx-auto d-flex">
-                        <input type="search" class="form-control p-3" placeholder="keywords"
-                            aria-describedby="search-icon-1">
-                        <span id="search-icon-1" class="input-group-text p-3"><i class="fa fa-search"></i></span>
+
+                {{-- Summary --}}
+                <div class="lg:col-span-4">
+                    <div class="sticky top-24 rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80">
+                        <h2 class="text-lg font-bold text-slate-900">Order Summary</h2>
+                        <dl class="mt-5 space-y-3 text-sm">
+                            <div class="flex justify-between">
+                                <dt class="text-slate-500">Subtotal</dt>
+                                <dd class="font-semibold text-slate-900" id="subTotal">{{ number_format($total) }} MMK</dd>
+                            </div>
+                            <div class="flex justify-between">
+                                <dt class="text-slate-500">Delivery fee (flat rate)</dt>
+                                <dd class="font-medium text-slate-700">2,500 MMK</dd>
+                            </div>
+                            <div class="flex justify-between border-t border-slate-100 pt-3 text-base">
+                                <dt class="font-bold text-slate-900">Total</dt>
+                                <dd class="font-bold text-emerald-600" id="finalTotal">{{ number_format($total + 2500) }} MMK</dd>
+                            </div>
+                        </dl>
+
+                        <button type="button" id="btn-checkout"
+                            class="mt-6 flex w-full cursor-pointer items-center justify-center rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                            Proceed to Checkout
+                        </button>
+                        <p class="mt-3 text-center text-xs text-slate-400">Final totals are verified securely on checkout.</p>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
-    <!-- Modal Search End -->
-
-
-    <!-- Single Page Header start -->
-    <div class="container-fluid page-header py-5">
-        <h1 class="text-center text-white display-6">Cart</h1>
-        <ol class="breadcrumb justify-content-center mb-0">
-            <li class="breadcrumb-item"><a href="{{ route('userHome') }}">Home</a></li>
-            <li class="breadcrumb-item"><a href="#">Pages</a></li>
-            <li class="breadcrumb-item active text-white">Cart</li>
-        </ol>
-    </div>
-    <!-- Single Page Header End -->
-
-
-    <!-- Cart Page Start -->
-    <div class="container-fluid py-5">
-        <div class="container py-5">
-            <div class="table-responsive">
-                <table class="table shadow-sm " id="productTable">
-                    <thead>
-                        <tr>
-                            <th scope="col">Products</th>
-                            <th scope="col">Name</th>
-                            <th scope="col">Price</th>
-                            <th scope="col">Quantity</th>
-                            <th scope="col">Total</th>
-                            <th scope="col">Handle</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-
-                        <input type="hidden" id="userId" value="{{ Auth::user()->id }}">
-                        @foreach ($products as $item)
-                            <tr>
-                                <th scope="row">
-                                    <div class="d-flex align-items-center">
-                                        <img src="{{ asset('products/' . $item->photo) }}"
-                                            class="img-fluid me-5 rounded-circle" style="width: 80px; height: 80px;"
-                                            alt="">
-                                    </div>
-                                </th>
-                                <td>
-                                    <p class="mb-0 mt-4">{{ $item->name }}</p>
-                                </td>
-                                <td>
-                                    <p class="mb-0 mt-4 price">{{ $item->price }} mmk</p>
-                                </td>
-                                <td>
-                                    <div class="input-group quantity mt-4" style="width: 100px;">
-                                        <div class="input-group-btn">
-                                            <button class="btn btn-sm btn-minus rounded-circle bg-light border">
-                                                <i class="fa fa-minus"></i>
-                                            </button>
-                                        </div>
-                                        <input type="text" class="form-control form-control-sm qty text-center border-0"
-                                            value="{{ $item->qty }}">
-                                        <div class="input-group-btn">
-                                            <button class="btn btn-sm btn-plus rounded-circle bg-light border">
-                                                <i class="fa fa-plus"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <p class="mb-0 mt-4 total">{{ $item->price * $item->qty }} mmk</p>
-                                </td>
-                                <td>
-                                    <input type="hidden" class="cartId" value="{{ $item->cart_id }}">
-                                    <input type="hidden" class="productId" value="{{ $item->product_id }}">
-                                    <button class="btn btn-md rounded-circle bg-light border mt-4 btn-remove">
-                                        <i class="fa fa-times text-danger"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                        @endforeach
-
-                    </tbody>
-                </table>
-            </div>
-            <div class="mt-5">
-                <input type="text" class="border-0 border-bottom rounded me-5 py-3 mb-4" placeholder="Coupon Code">
-                <button class="btn border-secondary rounded-pill px-4 py-3 text-primary" type="button">Apply
-                    Coupon</button>
-            </div>
-            <div class="row g-4 justify-content-end">
-                <div class="col-8"></div>
-                <div class="col-sm-8 col-md-7 col-lg-6 col-xl-4">
-                    <div class="bg-light rounded">
-                        <div class="p-4">
-                            <h1 class="display-6 mb-4">Cart <span class="fw-normal">Total</span></h1>
-                            <div class="d-flex justify-content-between mb-4">
-                                <h5 class="mb-0 me-4">Subtotal:</h5>
-                                <p class="mb-0" id="subTotal">{{ $total }} mmk</p>
-                            </div>
-                            <div class="d-flex justify-content-between">
-                                <h5 class="mb-0 me-4">Shipping</h5>
-                                <div class="">
-                                    <p class="mb-0">Flat rate: 2500 mmk</p>
-                                </div>
-                            </div>
-                            {{-- <p class="mb-0 text-end">Shipping to Ukraine.</p> --}}
-                        </div>
-                        <div class="py-4 mb-4 border-top border-bottom d-flex justify-content-between">
-                            <h5 class="mb-0 ps-4 me-4">Total</h5>
-                            <p class="mb-0 pe-4" id="finalTotal"> {{ $total + 2500 }} mmk</p>
-                        </div>
-                        <button @if (count($products) == 0) disabled @endif id="btn-checkout"
-                            class="btn border-secondary rounded-pill px-4 py-3 text-primary text-uppercase mb-4 ms-4"
-                            type="button">Proceed Checkout</button>
-                    </div>
+        @else
+            <div class="rounded-2xl bg-white px-6 py-16 text-center shadow-xs ring-1 ring-slate-200/80">
+                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 </div>
+                <h2 class="text-lg font-bold text-slate-900">Your cart is empty</h2>
+                <p class="mt-1 text-sm text-slate-500">Explore our catalog and add items to place an order.</p>
+                <a href="{{ route('userHome') }}" class="mt-6 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                    Browse Products
+                </a>
             </div>
-        </div>
+        @endif
     </div>
-    <!-- Cart Page End -->
 @endsection
 
 @section('jQuery')
     <script>
-        $(document).ready(function() {
-            $('.btn-plus').click(function() {
-                $parentNode = $(this).parents('tr');
-                $price = $parentNode.find('.price').text().replace("mmk", "");
-                $quantity = $parentNode.find('.qty').val();
-                $totalAmt = $price * $quantity;
-                $parentNode.find('.total').text($totalAmt + " mmk");
+        const SHIPPING_FEE = 2500;
+        const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
-                $subTotal = $parentNode.find('#subTotal').text();
-                finalCalculation();
+        function formatMmk(amount) {
+            return Number(amount).toLocaleString('en-US') + ' MMK';
+        }
 
+        function recalcTotals() {
+            let subtotal = 0;
+            document.querySelectorAll('#productTable tbody tr').forEach((row) => {
+                const price = Number(row.dataset.price);
+                const qtyInput = row.querySelector('.qty');
+                const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+                qtyInput.value = qty;
+                const line = price * qty;
+                row.querySelector('.line-total').textContent = formatMmk(line);
+                subtotal += line;
+            });
+            document.getElementById('subTotal').textContent = formatMmk(subtotal);
+            document.getElementById('finalTotal').textContent = formatMmk(subtotal + SHIPPING_FEE);
+        }
 
-            })
+        document.querySelectorAll('#productTable tbody tr').forEach((row) => {
+            const qtyInput = row.querySelector('.qty');
+            row.querySelector('.btn-plus')?.addEventListener('click', () => {
+                const max = parseInt(qtyInput.max, 10) || 999;
+                qtyInput.value = Math.min(max, (parseInt(qtyInput.value, 10) || 1) + 1);
+                recalcTotals();
+            });
+            row.querySelector('.btn-minus')?.addEventListener('click', () => {
+                qtyInput.value = Math.max(1, (parseInt(qtyInput.value, 10) || 1) - 1);
+                recalcTotals();
+            });
+            qtyInput?.addEventListener('change', recalcTotals);
 
-            $('.btn-minus').click(function() {
-                $parentNode = $(this).parents('tr');
-                $price = $parentNode.find('.price').text().replace("mmk", "");
-                $quantity = $parentNode.find('.qty').val();
-                $totalAmt = $price * $quantity;
-                $parentNode.find('.total').text($totalAmt + " mmk");
-                finalCalculation();
-            })
+            row.querySelector('.btn-remove')?.addEventListener('click', async () => {
+                const res = await fetch('{{ route('deleteCart') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({ cartId: Number(row.dataset.cartId) }),
+                });
+                if (res.ok) location.reload();
+            });
+        });
 
-            function finalCalculation() {
-                $total = 0;
-                $('#productTable tbody tr').each(function(index, item) {
-                    $total += Number($(item).find('.total').text().replace("mmk", ""));
-                })
-                $('#subTotal').html(` ${$total} mmk`);
-                $('#finalTotal').html(` ${$total + 2500} mmk`);
+        document.getElementById('btn-checkout')?.addEventListener('click', async function () {
+            const items = [];
+            document.querySelectorAll('#productTable tbody tr').forEach((row) => {
+                items.push({
+                    product_id: Number(row.dataset.productId),
+                    qty: Math.max(1, parseInt(row.querySelector('.qty').value, 10) || 1),
+                });
+            });
+
+            this.disabled = true;
+            const res = await fetch('{{ route('product#store#cart') }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': csrfToken,
+                },
+                body: JSON.stringify({ items }),
+            });
+
+            if (res.ok) {
+                location.href = '{{ route('product#payment') }}';
+            } else {
+                const err = await res.json().catch(() => ({}));
+                alert(err.message || 'Unable to proceed to checkout.');
+                this.disabled = false;
             }
-
-            $('.btn-remove').click(function() {
-                $parentNode = $(this).parents('tr');
-                $cartId = $parentNode.find('.cartId').val();
-
-                $data = {
-                    'cartId': $cartId,
-                };
-
-                $.ajax({
-                    type: 'get',
-                    data: $data,
-                    url: '/user/cart/delete',
-                    dataType: 'text',
-                    success: function(result) {
-                        location.reload();
-                    }
-                })
-            })
-
-            $('#btn-checkout').click(function() {
-                $orderList = [];
-                $userId = $('#userId').val();
-                $orderCode = "CL-POS-" + Math.floor(Math.random() * 100000000);
-                $finalTotal = $('#finalTotal').text().replace('mmk', '') * 1
-
-                $('#productTable tbody tr').each(function(index, row) {
-                    $productId = $(row).find('.productId').val();
-                    $qty = $(row).find('.qty').val();
-
-                    $orderList.push({
-                        'user_id': $userId,
-                        'product_id': $productId,
-                        'qty': $qty,
-                        'order_code': $orderCode,
-                        'total_amt': $finalTotal
-                    })
-                })
-                $.ajax({
-                    type: 'GET',
-                    url: '/user/product/store',
-                    data: Object.assign({}, $orderList),
-                    dataType: 'text',
-                    success: function(response) {
-                        console.log(response);
-
-                        if (response.status == undefined) {
-
-                            location.href = '/user/product/payment'
-                        }
-                    }
-                })
-
-            })
-        })
+        });
     </script>
 @endsection

@@ -1,301 +1,276 @@
-    <!DOCTYPE html>
-    <html lang="en">
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
-    <head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        @include('sweetalert::alert')
-        <meta charset="utf-8">
-        <meta http-equiv="X-UA-Compatible" content="IE=edge">
-        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-        <meta name="description" content="">
-        <meta name="author" content="">
+    <title>@yield('title', 'Admin Console') — POS Studio</title>
 
-        <title>SB Admin 2 - Dashboard</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com">
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=figtree:400,500,600,700&display=swap" rel="stylesheet" />
 
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
 
-        <!-- Icon Font Stylesheet -->
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
-            integrity="sha512-SnH5WK+bZxgPHs44uWIX+LLJAJ9/2PkPKZ5QiAj6Ta86w+fsb2TkcmfRyVX3pBnMFcV7oQPJkl9QevSCWr3W6A=="
-            crossorigin="anonymous" referrerpolicy="no-referrer" />
+<body class="min-h-screen bg-slate-50 font-sans text-slate-900 antialiased" x-data="{ sidebarOpen: false, inboxOpen: false, profileOpen: false }">
+    @include('sweetalert::alert')
 
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.4.1/font/bootstrap-icons.css" rel="stylesheet">
-        <!-- Custom fonts for this template-->
-        <link
-            href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
-            rel="stylesheet">
+    <div class="flex min-h-screen">
+        {{-- Mobile Sidebar Backdrop --}}
+        <div x-show="sidebarOpen" x-transition.opacity style="display: none;"
+            @click="sidebarOpen = false"
+            class="fixed inset-0 z-40 bg-slate-500/30 backdrop-blur-xs lg:hidden"></div>
 
-        <!-- Custom styles for this template-->
-        <link href="{{ asset('admin/css/sb-admin-2.min.css') }}" rel="stylesheet">
-
-    </head>
-
-    <body id="page-top">
-        <!-- Page Wrapper -->
-        <div id="wrapper">
-
-            <!-- Sidebar -->
-            <ul class="navbar-nav bg-gradient-primary sidebar sidebar-dark accordion" id="accordionSidebar">
-
-                <!-- Sidebar - Brand -->
-                <a class="sidebar-brand d-flex align-items-center justify-content-center" href="index.html">
-                    <div class="sidebar-brand-icon rotate-n-15">
-                        <i class="fas fa-laugh-wink"></i>
+        {{-- Sidebar --}}
+        <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
+            class="fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-slate-200/80 bg-white text-slate-600 transition-transform duration-200 ease-out lg:static lg:translate-x-0">
+            {{-- Brand --}}
+            <div class="flex h-16 items-center justify-between border-b border-slate-200/80 px-5">
+                <a href="{{ route('adminHome') }}" class="flex items-center gap-3">
+                    <div class="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                            <line x1="3" y1="6" x2="21" y2="6" />
+                            <path d="M16 10a4 4 0 0 1-8 0" />
+                        </svg>
                     </div>
-                    <div class="sidebar-brand-text mx-3">Code Lab Studio</div>
+                    <div>
+                        <span class="block text-sm font-bold tracking-tight text-slate-900">POS Studio</span>
+                        <span class="block text-[11px] font-medium text-emerald-600">Admin Console</span>
+                    </div>
                 </a>
+                <button type="button" @click="sidebarOpen = false" class="rounded-lg p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-900 lg:hidden" aria-label="Close sidebar">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
 
-                <!-- Divider -->
-                <hr class="sidebar-divider my-0">
-
-                <!-- Nav Item - Dashboard -->
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('adminHome') }}"><i
-                            class="fas fa-fw fa-table"></i><span>Dashboard
-                        </span></a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('list') }}"><i
-                            class="fa-solid fa-circle-plus"></i></i><span>Category
-                        </span></a>
-                </li>
-
-
-                <li class="nav-item">
-                    <a class="nav-link" href=" {{ route('createProductPage') }}"><i
-                            class="fa-solid fa-plus"></i></i><span>Add
-                            Product </span></a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href=" {{ route('productList') }}"><i
-                            class="fa-solid fa-layer-group"></i><span>Product List
-                        </span></a>
-                </li>
-                @if (Auth::user()->role == 'superadmin')
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ route('paymentPage') }}"><i
-                                class="fa-solid fa-credit-card"></i></i><span>Payment Method
-                            </span></a>
-                    </li>
-                @endif
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('saleInfo') }}"><i class="fa-solid fa-list"></i><span>Sale
-                            Information
-                        </span></a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('orderList') }}"><i
-                            class="fa-solid fa-cart-shopping"></i><span>Order
-                            Board
-                        </span></a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="#"><i class="fa-solid fa-gear"></i></i><span>Setting </span></a>
-                </li>
-
-                <li class="nav-item">
-                    <a class="nav-link" href="{{ route('passwordChangePage') }}"><i
-                            class="fa-solid fa-lock"></i></i></i><span>Change Password
-                        </span></a>
-                </li>
-
-                <li class="p-3">
-                    <form action="{{ route('logout') }}" method="post" class="">
-                        @csrf
-                        <button type="submit" class=" p-2 btn bg-dark text-white w-50">Logout</button>
-                    </form>
-                </li>
-            </ul>
-
-
-            <!-- End of Sidebar -->
-
-            <!-- Content Wrapper -->
-            <div id="content-wrapper" class="d-flex flex-column">
-
-                <!-- Main Content -->
-                <div id="content">
-
-                    <!-- Topbar -->
-
-
-                    <nav class="navbar navbar-expand navbar-light bg-white topbar mb-4 static-top shadow">
-
-
-
-
-                        <!-- Topbar Navbar -->
-                        <ul class="navbar-nav ml-auto">
-
-
-                            <!-- Nav Item - User Information -->
-                            <li class="mt-4 mx-2">
-                                <button type="button" class="btn-sm btn btn-primary rounded position-relative"
-                                    data-bs-toggle="modal" data-bs-target="#staticBackdrop">
-                                    <i class="fa-solid fa-bell"></i>
-                                    <span
-                                        class="position-absolute top-0 start-100 translate-middle p-2 bg-danger border border-light rounded-circle">
-                                    </span>
-                                </button>
-                                <!-- Modal -->
-                                <div class="modal fade" id="staticBackdrop" data-bs-backdrop="static"
-                                    data-bs-keyboard="false" tabindex="-1" aria-labelledby="staticBackdropLabel"
-                                    aria-hidden="true">
-                                    <div class="modal-dialog">
-                                        <div class="modal-content">
-                                            <div class="modal-header">
-                                                <h2 class="modal-title fs-5 font-weight-bold text-primary"
-                                                    id="staticBackdropLabel">User Complaints
-                                                </h2>
-                                                <button type="button" class="btn" data-bs-dismiss="modal"
-                                                    aria-label="Close">X</button>
-                                            </div>
-                                            <div class="modal-body">
-                                                <div class="list-group">
-                                                    @foreach ($contacts as $contact)
-                                                        <a href="#"
-                                                            class="list-group-item list-group-item-action active mb-2"
-                                                            aria-current="true">
-                                                            <div class="d-flex w-100 justify-content-between">
-                                                                <h5 class="mb-1">{{ $contact->name }}</h5>
-                                                                <small>{{ $contact->created_at->format('F j, Y h:m') }}</small>
-                                                            </div>
-                                                            <p class="mb-1">{{ $contact->title }}
-                                                            </p>
-                                                            <small>{{ Str::words($contact->message, 10, '...') }}</small>
-                                                        </a>
-                                                    @endforeach
-
-                                                </div>
-                                            </div>
-                                            <div class="modal-footer">
-                                                <button type="button" class="btn btn-secondary"
-                                                    data-bs-dismiss="modal">Close</button>
-                                                {{-- <button type="button" class="btn btn-primary">Understood</button> --}}
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                            </li>
-                            <li class="nav-item dropdown no-arrow">
-                                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button"
-                                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                                    <span
-                                        class="mr-2 d-none d-lg-inline text-gray-600 small">{{ Auth::user() == null ? Auth::user()->nickname : Auth::user()->name }}</span>
-                                    <img class="img-profile rounded-circle"
-                                        src="{{ asset(Auth::user()->profile == null ? 'admin/img/undraw_profile.svg' : 'profile/' . Auth::user()->profile) }}">
-                                </a>
-                                <!-- Dropdown - User Information -->
-                                <div class="dropdown-menu dropdown-menu-right shadow animated--grow-in"
-                                    aria-labelledby="userDropdown">
-                                    <a class="dropdown-item" href="{{ route('accountProfile') }}">
-                                        <i class="fas fa-user fa-sm fa-fw mr-2 text-gray-400"></i>
-                                        Profile
-                                    </a>
-                                    @if (Auth::user()->role == 'superadmin')
-                                        <a class="dropdown-item" href="{{ route('addAdminPage') }}">
-                                            <i class="fas fa-cogs fa-sm fa-fw mr-2 text-gray-400"></i>
-                                            Add New Admin Account
-                                        </a>
-                                        <a class="dropdown-item" href="{{ route('adminList') }}">
-                                            <i class="fas fa-person fa-sm fa-fw mr-2 text-gray-400"></i>
-                                            Admin List
-                                        </a>
-
-                                        <a class="dropdown-item" href="{{ route('userList') }}">
-                                            <i class="fas fa-person fa-sm fa-fw mr-2 text-gray-400"></i>
-                                            User List
-                                        </a>
-                                    @endif
-                                    <a class="dropdown-item" href="{{ route('passwordChangePage') }}">
-                                        <i class="fa-solid fa-lock fa-sm fa-fw mr-2 text-gray-400"></i></i></i>
-                                        Change Password
-                                    </a>
-                                    <div class="dropdown-divider"></div>
-                                    <form action="{{ route('logout') }}" method="post">
-                                        @csrf
-                                        <button type="submit" class="dropdown-item" href="#"
-                                            data-toggle="modal" data-target="#logoutModal">
-                                            <i class="fas fa-sign-out-alt fa-sm fa-fw mr-2 text-gray-400"></i>
-                                            Logout
-                                        </button>
-                                    </form>
-                                </div>
-
-                            </li>
-
-                        </ul>
-
-                    </nav>
-                    <!-- End of Topbar -->
-                    @yield('content')
-
-                    <!-- Scroll to Top Button-->
-                    <a class="scroll-to-top rounded" href="#page-top">
-                        <i class="fas fa-angle-up"></i>
+            {{-- Nav --}}
+            <nav class="flex-1 space-y-6 overflow-y-auto px-3 py-5 text-sm font-medium">
+                <div class="space-y-1">
+                    <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Overview</p>
+                    <a href="{{ route('adminHome') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('adminHome') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                        <span>Dashboard</span>
                     </a>
+                </div>
 
-                    <!-- Logout Modal-->
-                    <div class="modal fade" id="logoutModal" tabindex="-1" role="dialog"
-                        aria-labelledby="exampleModalLabel" aria-hidden="true">
-                        <div class="modal-dialog" role="document">
-                            <div class="modal-content">
-                                <div class="modal-header">
-                                    <h5 class="modal-title" id="exampleModalLabel">Ready to Leave?</h5>
-                                    <button class="close" type="button" data-dismiss="modal" aria-label="Close">
-                                        <span aria-hidden="true">×</span>
-                                    </button>
-                                </div>
-                                <div class="modal-body">Select "Logout" below if you are ready to end your current
-                                    session.
-                                </div>
-                                <div class="modal-footer">
-                                    <button class="btn btn-secondary" type="button"
-                                        data-dismiss="modal">Cancel</button>
-                                    <a class="btn btn-primary" href="login.html">Logout</a>
-                                </div>
+                <div class="space-y-1">
+                    <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Catalog</p>
+                    <a href="{{ route('list') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('list', 'updateCategoryPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                        <span>Categories</span>
+                    </a>
+                    <a href="{{ route('createProductPage') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('createProductPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+                        <span>Add Product</span>
+                    </a>
+                    <a href="{{ route('productList') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('productList', 'productDetail', 'updatePage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                        <span>Products</span>
+                    </a>
+                </div>
+
+                <div class="space-y-1">
+                    <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Sales</p>
+                    <a href="{{ route('orderList') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('orderList', 'orderDetail') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        <span>Order Board</span>
+                    </a>
+                    <a href="{{ route('saleInfo') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('saleInfo') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                        <span>Sale Information</span>
+                    </a>
+                </div>
+
+                @if (Auth::user()->role === 'superadmin')
+                    <div class="space-y-1">
+                        <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Administration</p>
+                        <a href="{{ route('paymentPage') }}"
+                            class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('paymentPage', 'editPaymentPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            <span>Payment Methods</span>
+                        </a>
+                        <a href="{{ route('adminList') }}"
+                            class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('adminList', 'addAdminPage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                            <span>Admin Accounts</span>
+                        </a>
+                        <a href="{{ route('userList') }}"
+                            class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('userList') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                            <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            <span>Customers</span>
+                        </a>
+                    </div>
+                @endif
+
+                <div class="space-y-1">
+                    <p class="px-3 pb-1 text-[11px] font-semibold tracking-wider text-slate-400 uppercase">Account</p>
+                    <a href="{{ route('accountProfile') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('accountProfile', 'editProfile') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        <span>Profile</span>
+                    </a>
+                    <a href="{{ route('passwordChangePage') }}"
+                        class="flex items-center gap-3 rounded-xl px-3 py-2.5 transition {{ request()->routeIs('passwordChangePage') ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/80' : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900' }}">
+                        <svg class="h-5 w-5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        <span>Change Password</span>
+                    </a>
+                </div>
+            </nav>
+
+            {{-- Sidebar Footer --}}
+            <div class="border-t border-slate-200/80 p-4">
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit"
+                        class="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-slate-50 px-3 py-2.5 text-sm font-medium text-slate-600 ring-1 ring-slate-200/80 transition hover:bg-red-50 hover:text-red-600 hover:ring-red-200">
+                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Sign out</span>
+                    </button>
+                </form>
+            </div>
+        </aside>
+
+        {{-- Main Content Wrapper --}}
+        <div class="flex min-w-0 flex-1 flex-col">
+            {{-- Topbar --}}
+            <header class="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 backdrop-blur-md sm:px-6 lg:px-8">
+                <div class="flex items-center gap-3">
+                    <button type="button" @click="sidebarOpen = true"
+                        class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" aria-label="Open menu">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+                    </button>
+                    <h1 class="truncate text-base font-semibold text-slate-900 sm:text-lg">@yield('page_title', 'Dashboard')</h1>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    {{-- Customer Messages Button --}}
+                    <button type="button" @click="inboxOpen = true"
+                        class="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-600 ring-1 ring-slate-200/80 transition hover:bg-slate-50 hover:text-slate-900"
+                        aria-label="Customer messages">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        @if (isset($contacts) && $contacts->count() > 0)
+                            <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                                {{ $contacts->count() > 99 ? '99+' : $contacts->count() }}
+                            </span>
+                        @endif
+                    </button>
+
+                    {{-- Profile Dropdown --}}
+                    <div class="relative" @click.outside="profileOpen = false">
+                        <button type="button" @click="profileOpen = !profileOpen"
+                            class="flex cursor-pointer items-center gap-2.5 rounded-xl p-1.5 pr-3 ring-1 ring-slate-200/80 transition hover:bg-slate-50">
+                            <img class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200"
+                                src="{{ asset(Auth::user()->profile ? 'profile/' . Auth::user()->profile : 'admin/img/undraw_profile.svg') }}"
+                                alt="{{ Auth::user()->name }}">
+                            <div class="hidden text-left sm:block">
+                                <span class="block text-xs font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</span>
+                                <span class="block text-[10px] font-medium text-emerald-600 uppercase">{{ Auth::user()->role }}</span>
                             </div>
+                            <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+
+                        <div x-show="profileOpen" x-transition style="display: none;"
+                            class="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-200">
+                            <div class="border-b border-slate-100 px-4 py-2.5">
+                                <p class="truncate text-sm font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ Auth::user()->email }}</p>
+                            </div>
+                            <a href="{{ route('accountProfile') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <span>Account Profile</span>
+                            </a>
+                            @if (Auth::user()->role === 'superadmin')
+                                <a href="{{ route('addAdminPage') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                    <span>Add Admin Account</span>
+                                </a>
+                                <a href="{{ route('adminList') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                    <span>Admin List</span>
+                                </a>
+                                <a href="{{ route('userList') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                    <span>Customer List</span>
+                                </a>
+                            @endif
+                            <a href="{{ route('passwordChangePage') }}" class="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                                <span>Change Password</span>
+                            </a>
+                            <div class="my-1 border-t border-slate-100"></div>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="flex w-full cursor-pointer items-center gap-2.5 px-4 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">
+                                    <span>Sign out</span>
+                                </button>
+                            </form>
                         </div>
                     </div>
-                    <!-- Bootstrap core JavaScript-->
-                    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
-                    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.min.js"
-                        integrity="sha384-0pUGZvbkm6XF6gxjEnlmuGrJXVbNuzT9qBBavbLwCsOGabYfZo0T0to5eqruptLy" crossorigin="anonymous">
-                    </script>
+                </div>
+            </header>
 
-                    <script src=" {{ asset('admin/vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+            {{-- Page Content --}}
+            <main class="flex-1 p-4 sm:p-6 lg:p-8">
+                @yield('content')
+            </main>
+        </div>
+    </div>
 
-                    <!-- Core plugin JavaScript-->
-                    <script src=" {{ asset('admin/vendor/jquery-easing/jquery.easing.min.js') }}"></script>
+    {{-- Customer Messages Modal --}}
+    <div x-show="inboxOpen" x-transition.opacity style="display: none;"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/30 p-4 backdrop-blur-xs"
+        @keydown.escape.window="inboxOpen = false">
+        <div @click.outside="inboxOpen = false" class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
+            <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+                <div>
+                    <h2 class="text-base font-bold text-slate-900">Customer Messages</h2>
+                    <p class="text-xs text-slate-500">Inquiries and feedback sent via the storefront contact form.</p>
+                </div>
+                <button type="button" @click="inboxOpen = false" class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
+                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <div class="flex-1 space-y-3 overflow-y-auto p-6">
+                @forelse ($contacts ?? [] as $contact)
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <p class="text-sm font-semibold text-slate-900">{{ $contact->name ?? 'Customer' }}</p>
+                            <span class="shrink-0 text-xs text-slate-400">{{ $contact->created_at?->format('M j, Y g:i A') }}</span>
+                        </div>
+                        <p class="mt-1 text-xs font-semibold text-emerald-700">{{ $contact->title }}</p>
+                        <p class="mt-1.5 text-sm leading-relaxed text-slate-600">{{ $contact->message }}</p>
+                    </div>
+                @empty
+                    <div class="py-10 text-center">
+                        <p class="text-sm font-medium text-slate-500">No customer messages yet.</p>
+                    </div>
+                @endforelse
+            </div>
+            <div class="border-t border-slate-100 px-6 py-3.5 text-right">
+                <button type="button" @click="inboxOpen = false" class="cursor-pointer rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
 
-                    <!-- Custom scripts for all pages-->
-                    <script src=" {{ asset('admin/js/sb-admin-2.min.js') }}"></script>
+    <script>
+        function loadFile(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function () {
+                const output = document.getElementById('output');
+                if (output) output.src = reader.result;
+            };
+            reader.readAsDataURL(file);
+        }
+    </script>
+    @yield('scriptSourceCode')
+</body>
 
-                    <!-- Page level plugins -->
-                    <script src=" {{ asset('admin/vendor/chart.js/Chart.min.js') }}"></script>
-
-                    <!-- Page level custom scripts -->
-                    <script src=" {{ asset('admin/js/demo/chart-area-demo.js') }}"></script>
-                    <script src=" {{ asset('admin/js/demo/chart-pie-demo.jsE') }}"></script>
-                    <script>
-                        function loadFile(event) {
-                            var reader = new FileReader();
-
-                            reader.onload = function() {
-                                var output = document.getElementById('output');
-                                output.src = reader.result;
-                            }
-                            reader.readAsDataURL(event.target.files[0]);
-                        }
-                    </script>
-                    @yield('scriptSourceCode')
-    </body>
-
-
-    </html>
+</html>

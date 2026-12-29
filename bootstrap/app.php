@@ -6,6 +6,7 @@ use App\Http\Middleware\UserMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Support\Facades\Auth;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,11 +15,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->trustProxies(at: '*');
+
         $middleware->alias([
             'user' => UserMiddleware::class,
             'admin' => AdminMiddleware::class,
             'superadmin' => SuperAdminMiddleware::class,
         ]);
+
+        $middleware->redirectUsersTo(fn () => in_array(Auth::user()?->role, ['superadmin', 'admin'], true)
+            ? route('adminHome')
+            : route('userHome'));
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

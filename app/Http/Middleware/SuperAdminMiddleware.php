@@ -16,9 +16,14 @@ class SuperAdminMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        if (Auth::user()->role == "superadmin") {
+        if (! Auth::check()) {
+            return to_route('login');
+        }
+
+        if (Auth::user()->role === 'superadmin') {
             return $next($request);
         }
-        return back();
+
+        return to_route('adminHome');
     }
 }

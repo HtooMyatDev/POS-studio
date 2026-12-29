@@ -10,9 +10,9 @@ use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\User\ProductController;
 use App\Http\Controllers\User\ProfileController;
 
-Route::group(['prefix' => 'user'], function () {
+Route::group(['prefix' => 'user', 'middleware' => ['auth', 'user']], function () {
 
-    Route::get('home', [UserController::class, 'userHome', UserController::class, 'masterHome'])->name('userHome');
+    Route::get('home', [UserController::class, 'userHome'])->name('userHome');
 
 
 
@@ -33,7 +33,7 @@ Route::group(['prefix' => 'user'], function () {
 
         Route::get('detail/{id}', [ProductController::class, 'detail'])->name('product#detail');
 
-        Route::get('store', [ProductController::class, 'storeCart'])->name('product#store#cart');
+        Route::post('store', [ProductController::class, 'storeCart'])->name('product#store#cart');
 
         Route::get('payment', [ProductController::class, 'payment'])->name('product#payment');
 
@@ -49,7 +49,7 @@ Route::group(['prefix' => 'user'], function () {
 
         Route::post('addToCart', [CartController::class, 'addToCart'])->name('addToCart');
 
-        Route::get('delete', [CartController::class, 'delete'])->name('deleteCart');
+        Route::post('delete', [CartController::class, 'delete'])->name('deleteCart');
     });
 
     Route::group(['prefix' => 'contact'], function () {

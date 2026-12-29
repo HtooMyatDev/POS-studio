@@ -1,67 +1,206 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# POS Studio
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+![Laravel 13](https://img.shields.io/badge/Laravel-13.x-FF2D20?logo=laravel&logoColor=white)
+![PHP 8.3+](https://img.shields.io/badge/PHP-8.3%2B-777BB4?logo=php&logoColor=white)
+![Tailwind CSS 4](https://img.shields.io/badge/Tailwind_CSS-4.x-06B6D4?logo=tailwindcss&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8.x-646CFF?logo=vite&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?logo=docker&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-emerald)
 
-## About Laravel
+A modern **Point of Sale (POS) & Online Storefront** built with **Laravel 13**, **Tailwind CSS 4**, **Alpine.js**, and **Vite 8**. It features a clean, light emerald-and-white interface with role-based access for **Super Admins**, **Admins**, and **Customers**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Storefront (Customer)
 
-## Learning Laravel
+- Modern catalog with category filter pills, keyword search, price range filter, and safe sorting
+- Product detail pages with stock indicators, view counter, customer reviews, and interactive 5-star ratings
+- Shopping cart with live subtotal/delivery calculations and server-side total verification
+- Checkout with configurable payment accounts and payslip screenshot upload
+- Order history tracking, contact/inquiry form, profile & password management
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### Admin Console (Admin / Super Admin)
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+- KPI dashboard (Confirmed Revenue, Products, Customers, Pending Orders) + Recent Orders & Low Stock Alerts
+- Full CRUD for **Categories** and **Products** (with image preview & low-stock filtering)
+- **Order Board** with payslip verification, atomic stock deduction on confirmation, rejection tracking, and **Confirmed Sales** report
+- Customer messages inbox modal in the topbar
+- **Super Admin only:** Payment method management, Admin account creation & deletion (protected against deleting super admins or self), and Customer management
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### Authentication & Security
 
-## Laravel Sponsors
+- Split-screen Login & Sign Up pages with optional **Google** & **GitHub** OAuth (Laravel Socialite)
+- Role-based middleware (`auth`, `guest`, `admin`, `superadmin`, `user`)
+- CSRF-protected `POST` API endpoints for cart, checkout, and order actions
+- Ownership checks on cart items and product comments
+- Cross-database compatible (SQLite, PostgreSQL, MySQL 8 / MariaDB strict mode)
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+---
 
-### Premium Partners
+## Tech Stack
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+- **Backend:** PHP 8.3+, Laravel 13, Laravel Breeze, Laravel Socialite, SweetAlert2 (`realrashid/sweet-alert` v8)
+- **Frontend:** Vite 8, Tailwind CSS 4, Alpine.js 3, Axios
+- **Database:** SQLite (default for local dev), PostgreSQL, or MySQL 8+
+- **Testing:** PHPUnit 12 (in-memory SQLite)
+- **Deployment:** Docker (PHP 8.4 + Apache + multi-stage Vite build) & Render Blueprint (`render.yaml`)
 
-## Contributing
+---
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+## Project Structure
 
-## Code of Conduct
+```text
+├── app/
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Admin/         # Dashboard, products, admin profile
+│   │   │   ├── Auth/          # Breeze auth + role-based dashboard redirect
+│   │   │   ├── User/          # Storefront catalog, checkout, user profile
+│   │   │   └── ...            # Cart, Category, Comment, Contact, Order, Payment, Rating, Social
+│   │   └── Middleware/        # AdminMiddleware, SuperAdminMiddleware, UserMiddleware
+│   └── Models/                # Eloquent models
+├── database/
+│   ├── migrations/            # SQLite, PostgreSQL & MySQL 8 compatible schema
+│   └── seeders/               # Idempotent DatabaseSeeder (env-driven super admin)
+├── docker/
+│   └── entrypoint.sh          # Port binding, migrations, optional seed & cache warm-up
+├── resources/
+│   ├── css/app.css            # Tailwind CSS 4 entry point
+│   ├── js/                    # Vite & Alpine.js entry points
+│   └── views/
+│       ├── admin/             # Admin Console (light emerald/white theme)
+│       ├── authentication/    # Split-screen Login & Sign Up pages
+│       └── user/              # Customer Storefront
+├── routes/                    # web.php, auth.php, admin.php, user.php
+├── tests/Feature/             # Auth, Profile & end-to-end PosWorkflowTest
+├── Dockerfile                 # Multi-stage production build (Node 22 + PHP 8.4 Apache)
+└── render.yaml                # Render Blueprint for one-click deployment
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+---
 
-## Security Vulnerabilities
+## Local Setup
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# 1. Install dependencies
+composer install
+npm install
+
+# 2. Environment setup
+cp .env.example .env
+php artisan key:generate
+
+# 3. Database setup & seed initial Super Admin (SQLite default)
+touch database/database.sqlite
+php artisan migrate --seed
+
+# 4. Build frontend assets (or run `npm run dev` for hot reload)
+npm run build
+
+# 5. Start the server
+php artisan serve
+```
+
+Open http://127.0.0.1:8000 in your browser.
+
+### Default Seeded Account
+
+Configured in `.env` (`ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`):
+
+- **Email:** `superuser@gmail.com`
+- **Password:** `superuser@123`
+- **Role:** `superadmin`
+
+_(Change `ADMIN_EMAIL` and `ADMIN_PASSWORD` before deploying to production.)_
+
+---
+
+## Running with Docker Locally
+
+```bash
+# Build the production image
+docker build -t pos-studio .
+
+# Run with SQLite (ephemeral demo)
+docker run --rm -p 8080:8080 \
+  -e APP_KEY="base64:$(openssl rand -base64 32)" \
+  -e APP_URL="http://localhost:8080" \
+  -e APP_ENV=local \
+  -e DB_CONNECTION=sqlite \
+  -e RUN_SEEDER=true \
+  pos-studio
+```
+
+Then open http://localhost:8080.
+
+---
+
+## Running Tests
+
+```bash
+php artisan test
+```
+
+Tests run against an isolated in-memory SQLite database (`:memory:`), so your local `database/database.sqlite` is untouched.
+
+---
+
+## Environment Variables
+
+| Variable                                    | Default               | Description                                              |
+| ------------------------------------------- | --------------------- | -------------------------------------------------------- |
+| `APP_NAME`                                  | `POS Studio`          | Application display name                                 |
+| `APP_ENV`                                   | `local`               | Set to `production` when deployed (forces HTTPS URLs)    |
+| `APP_KEY`                                   | —                     | Encryption key (`php artisan key:generate`)              |
+| `APP_DEBUG`                                 | `true`                | Must be `false` in production                            |
+| `APP_URL`                                   | `http://localhost`    | Public base URL of the app                               |
+| `DB_CONNECTION`                             | `sqlite`              | `sqlite`, `pgsql`, or `mysql`                            |
+| `DB_URL`                                    | —                     | Connection URI for PostgreSQL (Neon / Supabase / Render) |
+| `ADMIN_NAME`                                | `Super Admin`         | Initial super admin display name                         |
+| `ADMIN_EMAIL`                               | `superuser@gmail.com` | Initial super admin email (used by `DatabaseSeeder`)     |
+| `ADMIN_PASSWORD`                            | `superuser@91022`     | Initial super admin password (change in production!)     |
+| `RUN_SEEDER`                                | `false`               | Set to `true` in Docker to run `db:seed --force` on boot |
+| `SESSION_SECURE_COOKIE`                     | `false`               | Set to `true` on HTTPS production hosts                  |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | —                     | Optional Google OAuth credentials                        |
+| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | —                     | Optional GitHub OAuth credentials                        |
+
+---
+
+## Free Cloud Hosting & Deployment
+
+| Option                                                     | Cost          | Database                                   | Trade-offs                                                                                                                                                          |
+| ---------------------------------------------------------- | ------------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Render (Free Docker) + Neon / Supabase** _(Recommended)_ | **$0**        | Permanent free PostgreSQL on Neon/Supabase | Easiest setup (`render.yaml` included). Free web service sleeps after 15 min idle (~50s cold start). Avoid Render's free Postgres because it expires after 30 days. |
+| **Koyeb (Free tier)**                                      | **$0**        | External PostgreSQL (Neon/Supabase)        | Native Docker support; similar 512 MB RAM and cold-start limits.                                                                                                    |
+| **Fly.io**                                                 | Pay-as-you-go | External or Fly Postgres                   | No permanent free tier for new accounts (card required), great Laravel DX (`fly launch`).                                                                           |
+
+### Deploy on Render + Neon/Supabase (Free)
+
+This project ships with a production [`Dockerfile`](Dockerfile), [`docker/entrypoint.sh`](docker/entrypoint.sh), and [`render.yaml`](render.yaml).
+
+1. **Create a free PostgreSQL database** on [Neon](https://neon.tech) or [Supabase](https://supabase.com) and copy the connection URI (`DB_URL`).
+2. **Push this repository to GitHub.**
+3. **Deploy on [Render](https://render.com):**
+    - Click **New + → Blueprint** and connect your GitHub repo (`render.yaml` is detected automatically).
+    - Fill in the required environment variables:
+        - `APP_URL`: your assigned Render URL (e.g. `https://pos-studio.onrender.com`)
+        - `DB_URL`: your Neon/Supabase PostgreSQL URI
+        - `ADMIN_EMAIL` & `ADMIN_PASSWORD`: your production super admin credentials
+    - Deploy! The container automatically runs migrations, seeds your initial super admin (idempotently), caches config/routes/views, and serves via Apache on `$PORT`.
+
+> **Note:** Free container tiers spin down after inactivity (cold start ~50s) and use ephemeral local disks, so uploaded images (`public/products`, `public/payslip`, `public/profile`) reset on redeploy unless moved to S3, Cloudflare R2, or Cloudinary.
+
+### Optional OAuth Callback URLs
+
+Set your OAuth provider callback URLs to:
+
+- `<APP_URL>/auth/google/callback`
+- `<APP_URL>/auth/github/callback`
+
+---
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
-# POS-project
+MIT License.

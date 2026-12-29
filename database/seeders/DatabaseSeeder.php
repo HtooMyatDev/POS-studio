@@ -3,7 +3,6 @@
 namespace Database\Seeders;
 
 use App\Models\User;
-// use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -14,13 +13,15 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // User::factory(10)->create();
+        $email = env('ADMIN_EMAIL', 'superuser@gmail.com');
 
-        User::create([
-            'name' => 'Super Admin',
-            'email' => 'superuser@gmail.com',
-            'role' => 'superadmin',
-            'password' => Hash::make('superuser@91022'),
-        ]);
+        User::firstOrCreate(
+            ['email' => $email],
+            [
+                'name' => env('ADMIN_NAME', 'Super Admin'),
+                'role' => 'superadmin',
+                'password' => Hash::make(env('ADMIN_PASSWORD', 'superuser@123')),
+            ]
+        );
     }
 }

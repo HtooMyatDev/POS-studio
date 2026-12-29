@@ -1,4 +1,3 @@
-\
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -9,7 +8,7 @@ use App\Http\Controllers\Admin\ProductController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\OrderController;
 
-Route::group(['prefix' => "admin", "middleware" => ["admin"]], function () {
+Route::group(['prefix' => "admin", "middleware" => ["auth", "admin"]], function () {
 
     Route::get('home', [AdminController::class, 'adminHome'])->name('adminHome');
 
@@ -97,11 +96,11 @@ Route::group(['prefix' => "admin", "middleware" => ["admin"]], function () {
 
         Route::get('detail/{order_code}', [OrderController::class, 'detail'])->name('orderDetail');
 
-        Route::get('changeStatus', [OrderController::class, 'changeStatus'])->name('changeStatus');
+        Route::post('changeStatus', [OrderController::class, 'changeStatus'])->name('changeStatus');
 
-        Route::get('orderConfirm', [OrderController::class, 'orderConfirm'])->name('orderConfirm');
+        Route::post('orderConfirm', [OrderController::class, 'orderConfirm'])->name('orderConfirm');
 
-        Route::get('orderCancel', [OrderController::class, 'orderCancel'])->name('orderCancel');
+        Route::post('orderCancel', [OrderController::class, 'orderCancel'])->name('orderCancel');
     });
 
     Route::get('saleInfo', [OrderController::class, 'saleInfo'])->name('saleInfo');

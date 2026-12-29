@@ -49,4 +49,14 @@ class AuthenticatedSessionController extends Controller
 
         return redirect('/');
     }
+
+    /**
+     * Redirect authenticated users to their role-specific dashboard.
+     */
+    public function dashboard(): RedirectResponse
+    {
+        return in_array(Auth::user()?->role, ['superadmin', 'admin'], true)
+            ? to_route('adminHome')
+            : to_route('userHome');
+    }
 }

@@ -1,52 +1,60 @@
 @extends('admin.layouts.master')
 
+@section('title', 'Edit Payment Method')
+@section('page_title', 'Edit Payment Method')
+
 @section('content')
-    <div class="container-fluid">
-        <div class="d-sm-flex align-items-center justify-content-between mb-4">
-            <h1 class="h3 mb-0 text-gray-800">Update Payment Information</h1>
-        </div>
-        <div class="row">
-            <div class="col-6 offset-3">
-                <a href="{{ route('paymentPage') }}" class="btn btn-primary rounded mb-3">Return</a>
-                <form action="{{ route('editPayment', $data->id) }}" method="post">
-                    @csrf
-                    <div class="card shadow-sm">
-                        <div class="card-body">
-                            <div class="p-3">
-                                <div class="mb-3">
-                                    Account Number
-                                    <input type="text" name="accountNumber" placeholder="Account number.."
-                                        class="form-control" value="{{old('accountNumber', $data->account_number)}}">
-                                    @error('accountNumber')
-                                        <small class="text-danger">{{ $message }}</small>
-                                    @enderror
-                                </div>
+    <div class="mx-auto max-w-lg">
+        <a href="{{ route('paymentPage') }}" class="mb-4 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-emerald-600">
+            &larr; Back to payment methods
+        </a>
 
-                                <div class="mb-3">
-                                    Account Name
-                                    <input type="text" name="accountName" placeholder="Account name.."
-                                        class="form-control" value="{{old('accountName', $data->account_name)}}">
-                                    @error('accountName')
-                                        <small class="text-danger">{{ $message }}</small>
-                                    @enderror
-                                </div>
+        <div class="rounded-2xl bg-white p-6 shadow-xs ring-1 ring-slate-200/80 sm:p-8">
+            <h2 class="text-lg font-bold text-slate-900">Update Payment Information</h2>
+            <p class="mt-1 text-sm text-slate-500">Modify the account details shown at checkout.</p>
 
-                                <div class="mb-3">
-                                    Account Type
-                                    <input type="text" name="accountType" placeholder="Account type.."
-                                        class="form-control" value="{{old('accountName', $data->account_type)}}">
-                                    @error('accountType')
-                                        <small class="text-danger">{{ $message }}</small>
-                                    @enderror
-                                </div>
-                                <div class="">
-                                    <input type="submit" class="btn btn-outline-primary mt-1" value="Update">
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </form>
-            </div>
+            <form action="{{ route('editPayment', $data->id) }}" method="POST" class="mt-6 space-y-4">
+                @csrf
+                <div>
+                    <label for="accountType" class="mb-1.5 block text-sm font-medium text-slate-700">Provider / Type</label>
+                    <input id="accountType" type="text" name="accountType"
+                        value="{{ old('accountType', $data->account_type) }}"
+                        class="block w-full rounded-xl border-0 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 ring-1 ring-inset transition focus:bg-white focus:ring-2 focus:ring-inset @error('accountType') ring-red-400 focus:ring-red-500 @else ring-slate-200 focus:ring-emerald-600 @enderror">
+                    @error('accountType')
+                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="accountName" class="mb-1.5 block text-sm font-medium text-slate-700">Account name</label>
+                    <input id="accountName" type="text" name="accountName"
+                        value="{{ old('accountName', $data->account_name) }}"
+                        class="block w-full rounded-xl border-0 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 ring-1 ring-inset transition focus:bg-white focus:ring-2 focus:ring-inset @error('accountName') ring-red-400 focus:ring-red-500 @else ring-slate-200 focus:ring-emerald-600 @enderror">
+                    @error('accountName')
+                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="accountNumber" class="mb-1.5 block text-sm font-medium text-slate-700">Account number</label>
+                    <input id="accountNumber" type="text" name="accountNumber"
+                        value="{{ old('accountNumber', $data->account_number) }}"
+                        class="block w-full rounded-xl border-0 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 ring-1 ring-inset transition focus:bg-white focus:ring-2 focus:ring-inset @error('accountNumber') ring-red-400 focus:ring-red-500 @else ring-slate-200 focus:ring-emerald-600 @enderror">
+                    @error('accountNumber')
+                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div class="flex items-center gap-3 pt-2">
+                    <button type="submit"
+                        class="cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                        Save Changes
+                    </button>
+                    <a href="{{ route('paymentPage') }}" class="rounded-xl bg-slate-100 px-5 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-200">
+                        Cancel
+                    </a>
+                </div>
+            </form>
         </div>
     </div>
 @endsection
