@@ -50,6 +50,6 @@
 
     <div class="w-full flex justify-content-center text-white gap-3">
         <a href="{{ url('/auth/google/redirect') }}">Sign in with Google</a>
-        <a href="{{ url('/auth/github/redirect') }}">Sign in with Github</a>
+        <a href="{{ url('/auth/facebook/redirect') }}">Sign in with Facebook</a>
     </div>
 </x-guest-layout>

@@ -36,7 +36,7 @@ A modern **Point of Sale (POS) & Online Storefront** built with **Laravel 13**, 
 - Custom **POS Studio** brand favicon (`public/favicon.svg` & `public/favicon.ico`)
 
 ### Authentication, Storage & Security
-- Split-screen Login & Sign Up pages with optional **Google** & **GitHub** OAuth (Laravel Socialite)
+- Split-screen Login & Sign Up pages with optional **Google** & **Facebook** OAuth (Laravel Socialite)
 - Role-based middleware (`auth`, `guest`, `admin`, `superadmin`, `user`)
 - CSRF-protected `POST` endpoints for cart, checkout, and order actions
 - Ownership checks on cart items and product comments
@@ -184,7 +184,7 @@ Tests run against an isolated in-memory SQLite database (`:memory:`) and faked R
 | `AWS_URL` | — | R2 public URL (`https://pub-xxxx.r2.dev` or custom domain) |
 | `AWS_USE_PATH_STYLE_ENDPOINT` | `true` | Path-style endpoint for reliable SSL with `*.r2.cloudflarestorage.com` |
 | `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | — | Optional Google OAuth credentials |
-| `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` | — | Optional GitHub OAuth credentials |
+| `FACEBOOK_CLIENT_ID` / `FACEBOOK_CLIENT_SECRET` | — | Optional Facebook OAuth credentials |
 
 ---
 
@@ -233,7 +233,7 @@ Free container hosts use ephemeral local disks, so **Cloudflare R2** keeps produ
 ### Optional OAuth Callback URLs
 Set your OAuth provider callback URLs to:
 - `<APP_URL>/auth/google/callback`
-- `<APP_URL>/auth/github/callback`
+- `<APP_URL>/auth/facebook/callback`
 
 ---
 
@@ -241,7 +241,7 @@ Set your OAuth provider callback URLs to:
 
 - [ ] Add **OAuth Client** credentials for social login:
   - [ ] Configure **Google OAuth** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, callback `<APP_URL>/auth/google/callback`)
-  - [ ] Configure **GitHub OAuth** (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, callback `<APP_URL>/auth/github/callback`)
+  - [ ] Configure **Facebook OAuth** (`FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`, callback `<APP_URL>/auth/facebook/callback`)
 
 ---
 
