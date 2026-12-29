@@ -237,6 +237,14 @@ Set your OAuth provider callback URLs to:
 
 ---
 
+## To-Do
+
+- [ ] Add **OAuth Client** credentials for social login:
+  - [ ] Configure **Google OAuth** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, callback `<APP_URL>/auth/google/callback`)
+  - [ ] Configure **GitHub OAuth** (`GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, callback `<APP_URL>/auth/github/callback`)
+
+---
+
 ## License
 
 MIT License.
