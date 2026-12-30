@@ -238,40 +238,46 @@ Set your OAuth provider callback URLs to:
 
 ---
 
-## Roadmap & To-Do (Ordered by Importance & Complexity)
+## To-Do
 
-| Priority | Feature | Importance | Complexity |
-|---|---|---|---|
-| **P1 — Quick Wins** | Production Google & Facebook OAuth credentials | High | Low |
-| **P1 — Quick Wins** | Customer Order Detail View | High | Low |
-| **P1 — Quick Wins** | Public Guest Storefront Browsing | High | Low–Medium |
-| **P1 — Quick Wins** | Soft Deletes & CSRF `DELETE` Forms | High | Low–Medium |
-| **P2 — Growth** | Discounts & Promo Codes (wire existing `discounts` table) | High | Medium |
-| **P2 — Growth** | Sales Analytics Dashboard & CSV/PDF Export | High | Medium |
-| **P2 — Growth** | Order Notifications (Email / Telegram) | High | Medium |
-| **P3 — Core POS** | In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt | High | High |
-| **P3 — Core POS** | Inventory Stock History & Restock Audit Log | High | Medium–High |
-| **P4 — Storefront** | Wishlist / Save for Later | Medium | Medium |
-| **P4 — Storefront** | Product Variants (size, color, flavor) | Medium | High |
+Planned features and enhancements ordered by priority (highest importance and lowest complexity first):
+
+| # | Priority | Feature | Importance | Complexity |
+|---|---|---|---|---|
+| 1 | **P1 — Quick Wins** | Production Google & Facebook OAuth Credentials | High | Low |
+| 2 | **P1 — Quick Wins** | Customer Order Detail View | High | Low |
+| 3 | **P1 — Quick Wins** | Top Viewed & Best-Selling Products Widget | High | Low |
+| 4 | **P1 — Quick Wins** | Public Guest Storefront Browsing | High | Low–Medium |
+| 5 | **P1 — Quick Wins** | Soft Deletes & CSRF `DELETE` Forms | High | Low–Medium |
+| 6 | **P2 — Growth** | Discounts & Promo Codes | High | Medium |
+| 7 | **P2 — Growth** | Dashboard Revenue & Category Charts | High | Medium |
+| 8 | **P2 — Growth** | CSV / Excel & PDF Export | High | Medium |
+| 9 | **P2 — Growth** | Order Notifications (Email / Telegram) | High | Medium |
+| 10 | **P3 — Core POS** | Inventory Stock History & Restock Audit Log | High | Medium–High |
+| 11 | **P3 — Core POS** | In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt | High | High |
+| 12 | **P4 — Storefront** | Wishlist / Save for Later | Medium | Medium |
+| 13 | **P4 — Storefront** | Product Variants (size, color, flavor) | Medium | High |
 
 ### Priority 1 — Quick Wins (High Importance, Low–Medium Complexity)
-- [ ] Configure production **Google & Facebook OAuth** Client credentials (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` with `<APP_URL>/auth/google/callback`, `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET` with `<APP_URL>/auth/facebook/callback`)
-- [ ] **Customer Order Detail View** — allow shoppers to inspect ordered items, quantities, delivery address, and payment proof status from **My Orders**
+- [ ] **Production Google & Facebook OAuth Credentials** — configure `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (`<APP_URL>/auth/google/callback`) and `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET` (`<APP_URL>/auth/facebook/callback`)
+- [ ] **Customer Order Detail View** — click an order in **My Orders** to inspect line items, quantities, delivery address, and payment proof status
+- [ ] **Top Viewed & Best-Selling Products Widget** — surface the existing `action_logs` table (`seen`, `add to cart`, `comment`, `rating`) on the Admin Dashboard
 - [ ] **Public Guest Storefront Browsing** — allow visitors to browse `/shop` before signing in and prompt authentication only at cart/checkout
-- [ ] **Soft Deletes & CSRF `DELETE` Forms** — convert `GET` delete links to CSRF-protected `DELETE` forms and preserve historical orders/sales when removing products, categories, or accounts
+- [ ] **Soft Deletes & CSRF `DELETE` Forms** — add `SoftDeletes` on `products`, `categories`, and `users` so deleting records preserves order history, and convert remaining `GET` delete links (`deleteCategory`, `productDelete`, `adminDelete`, etc.) to CSRF-protected `DELETE` forms
 
-### Priority 2 — High-Impact Growth Features (High Importance, Medium Complexity)
-- [ ] **Discounts & Promo Codes** — wire up the existing `discounts` table, display sale badges on products, and support promo codes during checkout
-- [ ] **Sales Analytics Dashboard & CSV/PDF Export** — add revenue charts, date-range filters, Top Viewed / Best-Selling widgets using the existing `action_logs` table, plus exportable sales CSVs and PDF receipts
-- [ ] **Order Notifications** — send email (Resend/Mailgun) or Telegram alerts when orders are placed, confirmed, or rejected
+### Priority 2 — Growth Features (High Importance, Medium Complexity)
+- [ ] **Discounts & Promo Codes** — wire up the existing `discounts` table (`Discount` model) for percentage/fixed product discounts, sale badges (`-20%` with strikethrough original price), and checkout promo codes
+- [ ] **Dashboard Revenue & Category Charts** — daily/monthly revenue trend and top-selling category charts with date-range filters (Today, 7 Days, 30 Days, Custom)
+- [ ] **CSV / Excel & PDF Export** — export confirmed sales reports (`Sale Information`) to CSV/Excel and download PDF invoices/receipts for admins and customers
+- [ ] **Order Notifications (Email / Telegram)** — notify admins via Email (Resend/Mailgun) or Telegram bot when a new order/payslip is submitted, and notify customers when orders are confirmed or rejected
 
-### Priority 3 — Core POS Expansion (High Importance, High Complexity)
-- [ ] **In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt** — walk-in quick checkout, cash tendered & change calculator, instant stock deduction, and 80mm thermal / A4 print view
-- [ ] **Inventory Stock History & Restock Audit Log** — track every sale, restock, return, and manual stock adjustment with timestamps and staff attribution
+### Priority 3 — Core POS Expansion (High Importance, Medium–High Complexity)
+- [ ] **Inventory Stock History & Restock Audit Log** — track *why* stock changed (sale, manual restock, damaged/return, adjustment) instead of only overwriting the stock integer
+- [ ] **In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt** — walk-in cashier screen with fast search, category tabs, click-to-add tiles, live cart, cash tendered & change calculator or QR/bank transfer, instant confirmation & stock deduction, and 80mm thermal / A4 printable receipt
 
 ### Priority 4 — Storefront Enhancements (Medium Importance, Medium–High Complexity)
-- [ ] **Wishlist / Save for Later** — let customers bookmark products to revisit or add to cart later
-- [ ] **Product Variants** — support options like size, color, and flavor with per-variant pricing and stock tracking
+- [ ] **Wishlist / Save for Later** — allow customers to bookmark products to revisit or add to cart later
+- [ ] **Product Variants** — support size, color, or flavor options with per-variant pricing and stock
 
 ---
 
