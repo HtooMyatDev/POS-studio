@@ -326,4 +326,29 @@ class PosWorkflowTest extends TestCase
             ->assertRedirect();
         Storage::disk('r2')->assertMissing('products/' . $secondPhoto);
     }
+
+    public function test_storefront_shows_empty_catalog_message_when_no_products_exist(): void
+    {
+        $user = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($user)->get(route('userHome'))
+            ->assertOk()
+            ->assertSee('No products available yet')
+            ->assertDontSee('No products match your filters');
+
+        $category = Category::create(['name' => 'Drinks']);
+        Product::create([
+            'name' => 'Iced Latte',
+            'price' => 4500,
+            'photo' => 'latte.png',
+            'description' => 'Cold espresso with milk',
+            'category_id' => $category->id,
+            'stock' => 5,
+        ]);
+
+        $this->actingAs($user)->get(route('userHome', ['searchKey' => 'DoesNotExist']))
+            ->assertOk()
+            ->assertSee('No products match your filters')
+            ->assertDontSee('No products available yet');
+    }
 }

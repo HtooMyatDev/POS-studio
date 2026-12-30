@@ -41,6 +41,22 @@
 
     {{-- Catalog Section --}}
     <section class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+        @if (! ($hasAnyProducts ?? true))
+            <div class="rounded-2xl bg-white px-6 py-16 text-center shadow-xs ring-1 ring-slate-200/80">
+                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200/80">
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                        <line x1="12" y1="22.08" x2="12" y2="12" />
+                    </svg>
+                </div>
+                <p class="text-base font-semibold text-slate-900">No products available yet</p>
+                <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Our store catalog is currently empty. Please check back soon once new products are added.</p>
+                <a href="{{ route('contact#page') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                    Contact Store
+                </a>
+            </div>
+        @else
         {{-- Category Pills --}}
         <div class="flex flex-wrap items-center gap-2 pb-6">
             <a href="{{ route('userHome') }}"
@@ -214,6 +230,7 @@
                     View all products
                 </a>
             </div>
+        @endif
         @endif
     </section>
 @endsection

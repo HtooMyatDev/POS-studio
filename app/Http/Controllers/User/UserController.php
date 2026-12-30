@@ -53,6 +53,8 @@ class UserController extends Controller
             })
             ->get();
 
-        return view('user.list', compact('products', 'categories'));
+        $hasAnyProducts = $products->isNotEmpty() || Product::exists();
+
+        return view('user.list', compact('products', 'categories', 'hasAnyProducts'));
     }
 }
