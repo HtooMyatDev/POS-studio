@@ -63,7 +63,9 @@
                                                 Edit
                                             </a>
                                             <a href="{{ route('deleteCategory', $item->id) }}"
-                                                onclick="return confirm('Delete this category?')"
+                                                data-pos-confirm="Delete category '{{ $item->name }}'? Products in this category will become uncategorized."
+                                                data-pos-confirm-title="Delete Category?"
+                                                data-pos-confirm-label="Delete"
                                                 class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-50">
                                                 Delete
                                             </a>
@@ -72,7 +74,13 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-10 text-center text-sm text-slate-500">No categories found. Create one to get started.</td>
+                                    <td colspan="5" class="px-6 py-12 text-center">
+                                        <div class="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                                        </div>
+                                        <p class="text-sm font-semibold text-slate-700">No categories yet</p>
+                                        <p class="mt-0.5 text-xs text-slate-400">Create one using the form on the left to get started.</p>
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>

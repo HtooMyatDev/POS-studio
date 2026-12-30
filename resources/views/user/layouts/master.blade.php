@@ -16,7 +16,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
-<body class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased" x-data="{ mobileOpen: false, profileOpen: false }">
+<body class="flex min-h-screen flex-col bg-slate-50 font-sans text-slate-900 antialiased" x-data="{ mobileOpen: false, profileOpen: false }" @keydown.escape.window="profileOpen = false; mobileOpen = false">
     @include('sweetalert::alert')
 
     @php
@@ -86,7 +86,7 @@
                         <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
 
-                    <div x-show="profileOpen" x-transition style="display: none;"
+                    <div x-show="profileOpen" x-transition x-cloak
                         class="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-200">
                         <div class="border-b border-slate-100 px-4 py-2">
                             <p class="truncate text-sm font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</p>
@@ -110,13 +110,13 @@
                     class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-600 ring-1 ring-slate-200/80 md:hidden"
                     aria-label="Toggle navigation">
                     <svg x-show="!mobileOpen" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-                    <svg x-show="mobileOpen" style="display: none;" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    <svg x-show="mobileOpen" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
                 </button>
             </div>
         </div>
 
         {{-- Mobile Menu --}}
-        <div x-show="mobileOpen" x-transition style="display: none;" class="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
+        <div x-show="mobileOpen" x-transition x-cloak class="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
             <div class="space-y-1">
                 <a href="{{ route('userHome') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('userHome') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Shop</a>
                 <a href="{{ route('cart') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('cart') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Cart ({{ $cartCount }})</a>
@@ -160,6 +160,13 @@
         function loadFile(event) {
             const file = event.target.files?.[0];
             if (!file) return;
+            const label = document.getElementById('file-name-label');
+            if (label) {
+                const sizeText = file.size >= 1048576
+                    ? `${(file.size / 1048576).toFixed(1)} MB`
+                    : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+                label.textContent = `Selected: ${file.name} (${sizeText})`;
+            }
             const reader = new FileReader();
             reader.onload = () => {
                 const output = document.getElementById('output');

@@ -25,8 +25,11 @@
                     @if (request('categoryId'))
                         <input type="hidden" name="categoryId" value="{{ request('categoryId') }}">
                     @endif
-                    <input type="text" name="searchKey" value="{{ request('searchKey') }}" placeholder="Search products by name..."
-                        class="block w-full rounded-xl border-0 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs ring-1 ring-slate-200 transition focus:ring-2 focus:ring-emerald-600">
+                    <div class="relative flex-1">
+                        <input type="text" data-search-input name="searchKey" value="{{ request('searchKey') }}" placeholder="Search products by name..."
+                            class="block w-full rounded-xl border-0 bg-white py-3 pr-10 pl-4 text-sm text-slate-900 placeholder:text-slate-400 shadow-xs ring-1 ring-slate-200 transition focus:ring-2 focus:ring-emerald-600">
+                        <kbd class="pointer-events-none absolute top-1/2 right-3 hidden -translate-y-1/2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 ring-1 ring-slate-200 sm:inline-flex">/</kbd>
+                    </div>
                     <button type="submit"
                         class="shrink-0 cursor-pointer rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
                         Search
@@ -71,7 +74,7 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2.5">
-                <select name="sortingRule"
+                <select name="sortingRule" onchange="this.form.submit()"
                     class="rounded-xl border-0 bg-slate-50 py-2 pr-8 pl-3 text-sm text-slate-700 ring-1 ring-slate-200 focus:bg-white focus:ring-2 focus:ring-emerald-600">
                     <option value="created_at,desc" @selected(request('sortingRule', 'created_at,desc') === 'created_at,desc')>Newest First</option>
                     <option value="created_at,asc" @selected(request('sortingRule') === 'created_at,asc')>Oldest First</option>
@@ -91,6 +94,71 @@
                 @endif
             </div>
         </form>
+
+        {{-- Active Filter Chips & Result Count --}}
+        @php
+            $sortLabels = [
+                'created_at,asc' => 'Oldest First',
+                'price,asc' => 'Price: Low to High',
+                'price,desc' => 'Price: High to Low',
+                'name,asc' => 'Name: A–Z',
+                'name,desc' => 'Name: Z–A',
+            ];
+            $activeCategory = request('categoryId') ? $categories->firstWhere('id', (int) request('categoryId')) : null;
+            $hasActiveChips = $activeCategory
+                || request()->filled('searchKey')
+                || request()->filled('minVal')
+                || request()->filled('maxVal')
+                || (request()->filled('sortingRule') && isset($sortLabels[request('sortingRule')]));
+        @endphp
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <p class="text-sm font-medium text-slate-500">
+                    Showing <span class="font-semibold text-slate-900">{{ $products->count() }}</span> {{ Str::plural('product', $products->count()) }}
+                </p>
+                @if ($hasActiveChips)
+                    <span class="hidden text-slate-300 sm:inline">|</span>
+                    @if ($activeCategory)
+                        <a href="{{ route('userHome', array_filter(request()->except('categoryId'))) }}"
+                            class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100">
+                            Category: {{ $activeCategory->name }}
+                            <span aria-hidden="true">&times;</span>
+                        </a>
+                    @endif
+                    @if (request()->filled('searchKey'))
+                        <a href="{{ route('userHome', array_filter(request()->except('searchKey'))) }}"
+                            class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100">
+                            "{{ request('searchKey') }}"
+                            <span aria-hidden="true">&times;</span>
+                        </a>
+                    @endif
+                    @if (request()->filled('minVal'))
+                        <a href="{{ route('userHome', array_filter(request()->except('minVal'))) }}"
+                            class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100">
+                            Min: {{ number_format((float) request('minVal')) }} MMK
+                            <span aria-hidden="true">&times;</span>
+                        </a>
+                    @endif
+                    @if (request()->filled('maxVal'))
+                        <a href="{{ route('userHome', array_filter(request()->except('maxVal'))) }}"
+                            class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100">
+                            Max: {{ number_format((float) request('maxVal')) }} MMK
+                            <span aria-hidden="true">&times;</span>
+                        </a>
+                    @endif
+                    @if (request()->filled('sortingRule') && isset($sortLabels[request('sortingRule')]))
+                        <a href="{{ route('userHome', array_filter(request()->except('sortingRule'))) }}"
+                            class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-200">
+                            Sort: {{ $sortLabels[request('sortingRule')] }}
+                            <span aria-hidden="true">&times;</span>
+                        </a>
+                    @endif
+                    <a href="{{ route('userHome') }}" class="text-xs font-semibold text-slate-500 underline-offset-2 transition hover:text-emerald-600 hover:underline">
+                        Clear all
+                    </a>
+                @endif
+            </div>
+        </div>
 
         {{-- Product Grid --}}
         @if ($products->count() > 0)
@@ -137,9 +205,12 @@
             </div>
         @else
             <div class="rounded-2xl bg-white px-6 py-16 text-center shadow-xs ring-1 ring-slate-200/80">
+                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                    <svg class="h-7 w-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
                 <p class="text-base font-semibold text-slate-900">No products match your filters</p>
                 <p class="mt-1 text-sm text-slate-500">Try clearing your search or selecting another category.</p>
-                <a href="{{ route('userHome') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700">
+                <a href="{{ route('userHome') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">
                     View all products
                 </a>
             </div>

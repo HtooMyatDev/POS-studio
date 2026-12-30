@@ -15,7 +15,7 @@
             <form action="{{ route('profile#edit') }}" method="POST" enctype="multipart/form-data" class="mt-6 space-y-5">
                 @csrf
 
-                <div class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-5 sm:flex-row">
+                <div data-dropzone class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-5 transition sm:flex-row">
                     <img src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
                         id="output" alt="Avatar"
                         class="h-20 w-20 shrink-0 rounded-2xl bg-white object-cover ring-1 ring-slate-200">
@@ -23,6 +23,8 @@
                         <label for="image" class="block text-sm font-semibold text-slate-700">Profile Photo</label>
                         <input id="image" type="file" name="image" accept="image/*" onchange="loadFile(event)"
                             class="block w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
+                        <p class="text-xs text-slate-400">Drag &amp; drop a photo here or browse.</p>
+                        <p id="file-name-label" class="text-xs font-medium text-emerald-700"></p>
                         @error('image')
                             <p class="text-xs font-medium text-red-600">{{ $message }}</p>
                         @enderror

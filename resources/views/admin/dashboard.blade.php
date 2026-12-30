@@ -7,7 +7,7 @@
     <div class="space-y-6">
         {{-- KPI Cards --}}
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:shadow-sm">
                 <div class="flex items-start justify-between">
                     <div>
                         <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Confirmed Revenue</p>
@@ -22,7 +22,7 @@
                 </a>
             </div>
 
-            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:shadow-sm">
                 <div class="flex items-start justify-between">
                     <div>
                         <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Total Products</p>
@@ -37,7 +37,7 @@
                 </a>
             </div>
 
-            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:shadow-sm">
                 <div class="flex items-start justify-between">
                     <div>
                         <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Customers</p>
@@ -56,7 +56,7 @@
                 @endif
             </div>
 
-            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80">
+            <div class="rounded-2xl bg-white p-5 shadow-xs ring-1 ring-slate-200/80 transition hover:-translate-y-0.5 hover:shadow-sm">
                 <div class="flex items-start justify-between">
                     <div>
                         <p class="text-xs font-semibold tracking-wide text-slate-500 uppercase">Pending Orders</p>
@@ -117,7 +117,13 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-10 text-center text-sm text-slate-500">No orders placed yet.</td>
+                                    <td colspan="5" class="px-6 py-12 text-center">
+                                        <div class="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                        </div>
+                                        <p class="text-sm font-semibold text-slate-700">No orders placed yet</p>
+                                        <p class="mt-0.5 text-xs text-slate-400">Recent storefront orders will show up here.</p>
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>

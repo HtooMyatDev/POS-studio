@@ -76,7 +76,17 @@
                                         <span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">{{ $item->account_type }}</span>
                                     </td>
                                     <td class="px-6 py-3.5 font-semibold text-slate-900">{{ $item->account_name }}</td>
-                                    <td class="px-6 py-3.5 font-mono text-slate-600">{{ $item->account_number }}</td>
+                                    <td class="px-6 py-3.5">
+                                        <div class="inline-flex items-center gap-2">
+                                            <span class="font-mono text-slate-600">{{ $item->account_number }}</span>
+                                            <button type="button" data-copy="{{ $item->account_number }}" data-copy-feedback="Account number copied"
+                                                class="inline-flex cursor-pointer items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
+                                                title="Copy account number">
+                                                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                                <span data-copy-label>Copy</span>
+                                            </button>
+                                        </div>
+                                    </td>
                                     <td class="px-6 py-3.5 text-slate-500">{{ $item->created_at?->format('M j, Y') }}</td>
                                     <td class="px-6 py-3.5 text-right">
                                         <div class="inline-flex items-center gap-2">
@@ -85,7 +95,9 @@
                                                 Edit
                                             </a>
                                             <a href="{{ route('deletePayment', $item->id) }}"
-                                                onclick="return confirm('Delete this payment method?')"
+                                                data-pos-confirm="Delete payment method '{{ $item->account_type }} ({{ $item->account_name }})'?"
+                                                data-pos-confirm-title="Delete Payment Method?"
+                                                data-pos-confirm-label="Delete"
                                                 class="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-red-700 ring-1 ring-red-200 transition hover:bg-red-50">
                                                 Delete
                                             </a>
@@ -94,7 +106,13 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="5" class="px-6 py-10 text-center text-sm text-slate-500">No payment methods configured yet.</td>
+                                    <td colspan="5" class="px-6 py-12 text-center">
+                                        <div class="mx-auto mb-2.5 flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                                        </div>
+                                        <p class="text-sm font-semibold text-slate-700">No payment methods configured</p>
+                                        <p class="mt-0.5 text-xs text-slate-400">Add a bank or wallet account on the left for customer checkout.</p>
+                                    </td>
                                 </tr>
                             @endforelse
                         </tbody>

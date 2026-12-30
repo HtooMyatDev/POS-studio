@@ -33,6 +33,7 @@ A modern **Point of Sale (POS) & Online Storefront** built with **Laravel 13**, 
 - Indexed database schema across orders, payment histories, products, carts, comments, ratings, action logs, and contacts
 - Apache gzip compression (`mod_deflate`) and immutable 1-year caching for hashed Vite assets
 - Lightweight top emerald navigation progress bar + opt-in hover/pointerdown prefetching (`data-prefetch`) for safe read-only links
+- Light-themed confirmation modals & floating toasts, copy-to-clipboard buttons (order codes, phones, payment accounts), payslip & product image lightboxes, drag-and-drop image upload zones, `/` keyboard search shortcut, active filter chips, password visibility toggles, and double-submit button protection
 - Custom **POS Studio** brand favicon (`public/favicon.svg` & `public/favicon.ico`)
 
 ### Authentication, Storage & Security
@@ -237,11 +238,40 @@ Set your OAuth provider callback URLs to:
 
 ---
 
-## To-Do
+## Roadmap & To-Do (Ordered by Importance & Complexity)
 
-- [ ] Add **OAuth Client** credentials for social login:
-  - [ ] Configure **Google OAuth** (`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, callback `<APP_URL>/auth/google/callback`)
-  - [ ] Configure **Facebook OAuth** (`FACEBOOK_CLIENT_ID`, `FACEBOOK_CLIENT_SECRET`, callback `<APP_URL>/auth/facebook/callback`)
+| Priority | Feature | Importance | Complexity |
+|---|---|---|---|
+| **P1 — Quick Wins** | Production Google & Facebook OAuth credentials | High | Low |
+| **P1 — Quick Wins** | Customer Order Detail View | High | Low |
+| **P1 — Quick Wins** | Public Guest Storefront Browsing | High | Low–Medium |
+| **P1 — Quick Wins** | Soft Deletes & CSRF `DELETE` Forms | High | Low–Medium |
+| **P2 — Growth** | Discounts & Promo Codes (wire existing `discounts` table) | High | Medium |
+| **P2 — Growth** | Sales Analytics Dashboard & CSV/PDF Export | High | Medium |
+| **P2 — Growth** | Order Notifications (Email / Telegram) | High | Medium |
+| **P3 — Core POS** | In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt | High | High |
+| **P3 — Core POS** | Inventory Stock History & Restock Audit Log | High | Medium–High |
+| **P4 — Storefront** | Wishlist / Save for Later | Medium | Medium |
+| **P4 — Storefront** | Product Variants (size, color, flavor) | Medium | High |
+
+### Priority 1 — Quick Wins (High Importance, Low–Medium Complexity)
+- [ ] Configure production **Google & Facebook OAuth** Client credentials (`GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` with `<APP_URL>/auth/google/callback`, `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET` with `<APP_URL>/auth/facebook/callback`)
+- [ ] **Customer Order Detail View** — allow shoppers to inspect ordered items, quantities, delivery address, and payment proof status from **My Orders**
+- [ ] **Public Guest Storefront Browsing** — allow visitors to browse `/shop` before signing in and prompt authentication only at cart/checkout
+- [ ] **Soft Deletes & CSRF `DELETE` Forms** — convert `GET` delete links to CSRF-protected `DELETE` forms and preserve historical orders/sales when removing products, categories, or accounts
+
+### Priority 2 — High-Impact Growth Features (High Importance, Medium Complexity)
+- [ ] **Discounts & Promo Codes** — wire up the existing `discounts` table, display sale badges on products, and support promo codes during checkout
+- [ ] **Sales Analytics Dashboard & CSV/PDF Export** — add revenue charts, date-range filters, Top Viewed / Best-Selling widgets using the existing `action_logs` table, plus exportable sales CSVs and PDF receipts
+- [ ] **Order Notifications** — send email (Resend/Mailgun) or Telegram alerts when orders are placed, confirmed, or rejected
+
+### Priority 3 — Core POS Expansion (High Importance, High Complexity)
+- [ ] **In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt** — walk-in quick checkout, cash tendered & change calculator, instant stock deduction, and 80mm thermal / A4 print view
+- [ ] **Inventory Stock History & Restock Audit Log** — track every sale, restock, return, and manual stock adjustment with timestamps and staff attribution
+
+### Priority 4 — Storefront Enhancements (Medium Importance, Medium–High Complexity)
+- [ ] **Wishlist / Save for Later** — let customers bookmark products to revisit or add to cart later
+- [ ] **Product Variants** — support options like size, color, and flavor with per-variant pricing and stock tracking
 
 ---
 

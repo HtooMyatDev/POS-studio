@@ -3,7 +3,7 @@
 @section('title', $data->name)
 
 @section('content')
-    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" x-data="{ tab: 'description', qty: 1, rateOpen: false, selectedRating: {{ (int) ($userRating ?? 5) }} }">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8" x-data="{ tab: '{{ $errors->has('message') ? 'reviews' : 'description' }}', qty: 1, rateOpen: false, imageOpen: false, selectedRating: {{ (int) ($userRating ?? 5) }}, hoverRating: 0 }">
         {{-- Breadcrumb --}}
         <nav class="mb-6 flex items-center gap-2 text-sm text-slate-500">
             <a href="{{ route('userHome') }}" class="hover:text-emerald-600">Shop</a>
@@ -19,10 +19,16 @@
         <div class="overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/80">
             <div class="grid grid-cols-1 lg:grid-cols-12">
                 <div class="bg-slate-100 p-6 lg:col-span-6 lg:p-8">
-                    <div class="aspect-square overflow-hidden rounded-2xl bg-white shadow-xs">
-                        <img src="{{ \App\Support\Media::url($data->photo, 'products') }}" alt="{{ $data->name }}"
-                            class="h-full w-full object-cover">
-                    </div>
+                    @php $productImageUrl = \App\Support\Media::url($data->photo, 'products'); @endphp
+                    <button type="button" @click="imageOpen = true"
+                        class="group relative block aspect-square w-full cursor-zoom-in overflow-hidden rounded-2xl bg-white shadow-xs ring-1 ring-slate-200/70 transition hover:ring-emerald-400">
+                        <img src="{{ $productImageUrl }}" alt="{{ $data->name }}"
+                            class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]">
+                        <span class="pointer-events-none absolute right-3 bottom-3 inline-flex items-center gap-1 rounded-full bg-white/95 px-3 py-1 text-xs font-semibold text-slate-700 shadow-xs ring-1 ring-slate-200/80 transition group-hover:text-emerald-700">
+                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                            Zoom
+                        </span>
+                    </button>
                 </div>
 
                 <div class="flex flex-col justify-between p-6 sm:p-8 lg:col-span-6">
@@ -109,7 +115,7 @@
                 {{ $data->description }}
             </div>
 
-            <div x-show="tab === 'reviews'" style="display: none;" class="pt-6">
+            <div x-show="tab === 'reviews'" x-cloak class="pt-6">
                 <div class="space-y-4">
                     @forelse ($comments as $comment)
                         <div class="flex items-start justify-between gap-4 rounded-xl bg-slate-50/70 p-4 ring-1 ring-slate-200/60">
@@ -126,8 +132,10 @@
                             </div>
                             @if (Auth::id() === $comment->user_id)
                                 <a href="{{ route('comment#delete', $comment->comment_id) }}"
-                                    onclick="return confirm('Delete this comment?')"
-                                    class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold text-red-600 hover:bg-red-50">
+                                    data-pos-confirm="Delete your review? This cannot be undone."
+                                    data-pos-confirm-title="Delete Review?"
+                                    data-pos-confirm-label="Delete"
+                                    class="shrink-0 rounded-lg px-2.5 py-1 text-xs font-semibold text-red-600 transition hover:bg-red-50">
                                     Delete
                                 </a>
                             @endif
@@ -177,28 +185,50 @@
             </section>
         @endif
 
+        {{-- Product Image Lightbox Modal --}}
+        <div x-show="imageOpen" x-transition.opacity x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/40 p-4 backdrop-blur-xs"
+            @keydown.escape.window="imageOpen = false" role="dialog" aria-modal="true" aria-label="Product image zoom">
+            <div @click.outside="imageOpen = false"
+                class="pos-animate-in flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
+                <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                    <h3 class="truncate text-sm font-bold text-slate-900">{{ $data->name }}</h3>
+                    <button type="button" @click="imageOpen = false"
+                        class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close zoom">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="flex-1 overflow-auto bg-slate-50 p-4">
+                    <img src="{{ $productImageUrl }}" alt="{{ $data->name }}" class="mx-auto max-h-[75vh] w-auto rounded-xl object-contain shadow-xs ring-1 ring-slate-200">
+                </div>
+            </div>
+        </div>
+
         {{-- Rating Modal --}}
-        <div x-show="rateOpen" x-transition.opacity style="display: none;"
-            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/30 p-4 backdrop-blur-xs"
+        <div x-show="rateOpen" x-transition.opacity x-cloak
+            class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/35 p-4 backdrop-blur-xs"
             @keydown.escape.window="rateOpen = false">
             <form action="{{ route('post#rating') }}" method="POST" @click.outside="rateOpen = false"
-                class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-200">
+                class="pos-animate-in w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl ring-1 ring-slate-200">
                 @csrf
                 <input type="hidden" name="productID" value="{{ $data->id }}">
                 <input type="hidden" name="productRating" :value="selectedRating">
 
                 <h3 class="text-lg font-bold text-slate-900">Rate {{ $data->name }}</h3>
-                <p class="mt-1 text-sm text-slate-500">Tap a star to select your rating.</p>
+                <p class="mt-1 text-sm text-slate-500">Hover or tap a star to select your rating.</p>
 
-                <div class="my-6 flex items-center justify-center gap-2">
+                <div class="mt-6 flex items-center justify-center gap-2" @mouseleave="hoverRating = 0">
                     <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
-                        <button type="button" @click="selectedRating = star" class="cursor-pointer transition hover:scale-110" :aria-label="'Rate ' + star + ' stars'">
-                            <svg class="h-9 w-9" :class="star <= selectedRating ? 'text-amber-400 fill-amber-400' : 'text-slate-300 fill-slate-100'" viewBox="0 0 24 24">
+                        <button type="button" @mouseenter="hoverRating = star" @click="selectedRating = star"
+                            class="cursor-pointer transition hover:scale-110" :aria-label="'Rate ' + star + ' stars'">
+                            <svg class="h-9 w-9 transition-colors" :class="star <= (hoverRating || selectedRating) ? 'text-amber-400 fill-amber-400' : 'text-slate-300 fill-slate-100'" viewBox="0 0 24 24">
                                 <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
                             </svg>
                         </button>
                     </template>
                 </div>
+                <p class="mt-2 mb-6 text-center text-xs font-semibold text-amber-600"
+                    x-text="['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][hoverRating || selectedRating]"></p>
 
                 <div class="flex items-center justify-end gap-2.5">
                     <button type="button" @click="rateOpen = false" class="cursor-pointer rounded-xl bg-slate-100 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200">

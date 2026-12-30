@@ -21,7 +21,7 @@
 
     <div class="flex min-h-screen">
         {{-- Mobile Sidebar Backdrop --}}
-        <div x-show="sidebarOpen" x-transition.opacity style="display: none;"
+        <div x-show="sidebarOpen" x-transition.opacity x-cloak
             @click="sidebarOpen = false"
             class="fixed inset-0 z-40 bg-slate-500/30 backdrop-blur-xs lg:hidden"></div>
 
@@ -154,6 +154,13 @@
                 </div>
 
                 <div class="flex items-center gap-3">
+                    {{-- Quick Action --}}
+                    <a href="{{ route('createProductPage') }}" data-prefetch
+                        class="hidden items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 sm:inline-flex">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Add Product</span>
+                    </a>
+
                     {{-- Customer Messages Button --}}
                     <button type="button" @click="inboxOpen = true"
                         class="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl text-slate-600 ring-1 ring-slate-200/80 transition hover:bg-slate-50 hover:text-slate-900"
@@ -180,7 +187,7 @@
                             <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
                         </button>
 
-                        <div x-show="profileOpen" x-transition style="display: none;"
+                        <div x-show="profileOpen" x-transition x-cloak
                             class="absolute right-0 mt-2 w-56 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-200">
                             <div class="border-b border-slate-100 px-4 py-2.5">
                                 <p class="truncate text-sm font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</p>
@@ -223,13 +230,18 @@
     </div>
 
     {{-- Customer Messages Modal --}}
-    <div x-show="inboxOpen" x-transition.opacity style="display: none;"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/30 p-4 backdrop-blur-xs"
+    <div x-show="inboxOpen" x-transition.opacity x-cloak
+        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/35 p-4 backdrop-blur-xs"
         @keydown.escape.window="inboxOpen = false">
         <div @click.outside="inboxOpen = false" class="flex max-h-[85vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
             <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
                 <div>
-                    <h2 class="text-base font-bold text-slate-900">Customer Messages</h2>
+                    <div class="flex items-center gap-2">
+                        <h2 class="text-base font-bold text-slate-900">Customer Messages</h2>
+                        @if (isset($contacts) && $contacts->count() > 0)
+                            <span class="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80">{{ $contacts->count() }}</span>
+                        @endif
+                    </div>
                     <p class="text-xs text-slate-500">Inquiries and feedback sent via the storefront contact form.</p>
                 </div>
                 <button type="button" @click="inboxOpen = false" class="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">
@@ -248,7 +260,11 @@
                     </div>
                 @empty
                     <div class="py-10 text-center">
-                        <p class="text-sm font-medium text-slate-500">No customer messages yet.</p>
+                        <div class="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                            <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
+                        </div>
+                        <p class="text-sm font-semibold text-slate-700">No customer messages yet</p>
+                        <p class="mt-0.5 text-xs text-slate-400">Inquiries sent from the storefront will appear here.</p>
                     </div>
                 @endforelse
             </div>
@@ -264,6 +280,13 @@
         function loadFile(event) {
             const file = event.target.files?.[0];
             if (!file) return;
+            const label = document.getElementById('file-name-label');
+            if (label) {
+                const sizeText = file.size >= 1048576
+                    ? `${(file.size / 1048576).toFixed(1)} MB`
+                    : `${Math.max(1, Math.round(file.size / 1024))} KB`;
+                label.textContent = `Selected: ${file.name} (${sizeText})`;
+            }
             const reader = new FileReader();
             reader.onload = function () {
                 const output = document.getElementById('output');

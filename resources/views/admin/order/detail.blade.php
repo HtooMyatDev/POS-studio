@@ -4,7 +4,7 @@
 @section('page_title', 'Order ' . $data[0]->order_code)
 
 @section('content')
-    <div class="space-y-6">
+    <div class="space-y-6" x-data="{ payslipOpen: false }">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <a href="{{ route('orderList') }}" class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-emerald-600">
                 &larr; Back to order board
@@ -36,10 +36,21 @@
                     </div>
                     <div class="flex justify-between gap-4 py-3">
                         <dt class="text-slate-500">Phone</dt>
-                        <dd class="font-medium text-slate-900">
-                            {{ $data[0]->user_phone ?: '—' }}
-                            @if ($paymentHistory && $paymentHistory->phone && $paymentHistory->phone !== $data[0]->user_phone)
-                                <span class="text-slate-400">/</span> {{ $paymentHistory->phone }}
+                        <dd class="flex flex-wrap items-center justify-end gap-2 font-medium text-slate-900">
+                            <span>
+                                {{ $data[0]->user_phone ?: '—' }}
+                                @if ($paymentHistory && $paymentHistory->phone && $paymentHistory->phone !== $data[0]->user_phone)
+                                    <span class="text-slate-400">/</span> {{ $paymentHistory->phone }}
+                                @endif
+                            </span>
+                            @php $copyPhone = $paymentHistory?->phone ?: $data[0]->user_phone; @endphp
+                            @if ($copyPhone)
+                                <button type="button" data-copy="{{ $copyPhone }}" data-copy-feedback="Phone number copied"
+                                    class="inline-flex cursor-pointer items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
+                                    title="Copy phone number">
+                                    <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                    <span data-copy-label>Copy</span>
+                                </button>
                             @endif
                         </dd>
                     </div>
@@ -49,7 +60,15 @@
                     </div>
                     <div class="flex justify-between gap-4 py-3">
                         <dt class="text-slate-500">Order Code</dt>
-                        <dd class="font-mono font-semibold text-emerald-600" id="orderCode">{{ $data[0]->order_code }}</dd>
+                        <dd class="flex items-center gap-2">
+                            <span class="font-mono font-semibold text-emerald-600" id="orderCode">{{ $data[0]->order_code }}</span>
+                            <button type="button" data-copy="{{ $data[0]->order_code }}" data-copy-feedback="Order code copied"
+                                class="inline-flex cursor-pointer items-center gap-1 rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 transition hover:bg-emerald-50 hover:text-emerald-700"
+                                title="Copy order code">
+                                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span data-copy-label>Copy</span>
+                            </button>
+                        </dd>
                     </div>
                     <div class="flex justify-between gap-4 py-3">
                         <dt class="text-slate-500">Order Date</dt>
@@ -80,10 +99,16 @@
                     </dl>
                     <div class="mt-4">
                         <p class="mb-2 text-xs font-semibold tracking-wider text-slate-500 uppercase">Payslip Image</p>
-                        <a href="{{ \App\Support\Media::url($paymentHistory->payslip_image, 'payslip') }}" target="_blank" class="block overflow-hidden rounded-xl ring-1 ring-slate-200">
-                            <img src="{{ \App\Support\Media::url($paymentHistory->payslip_image, 'payslip') }}" alt="Payslip"
-                                class="max-h-64 w-full bg-slate-50 object-contain">
-                        </a>
+                        @php $payslipUrl = \App\Support\Media::url($paymentHistory->payslip_image, 'payslip'); @endphp
+                        <button type="button" @click="payslipOpen = true"
+                            class="group relative block w-full cursor-zoom-in overflow-hidden rounded-xl ring-1 ring-slate-200 transition hover:ring-emerald-400">
+                            <img src="{{ $payslipUrl }}" alt="Payslip"
+                                class="max-h-64 w-full bg-slate-50 object-contain transition duration-200 group-hover:scale-[1.02]">
+                            <span class="pointer-events-none absolute right-2.5 bottom-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-semibold text-slate-700 shadow-xs ring-1 ring-slate-200/80 transition group-hover:text-emerald-700">
+                                <svg class="h-3 w-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                Click to zoom
+                            </span>
+                        </button>
                     </div>
                 @else
                     <p class="mt-6 text-sm text-slate-500">No payment history recorded for this order.</p>
@@ -148,6 +173,36 @@
                 </div>
             @endif
         </div>
+
+        @if ($paymentHistory)
+            {{-- Light Payslip Lightbox Modal --}}
+            <div x-show="payslipOpen" x-transition.opacity x-cloak
+                class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/40 p-4 backdrop-blur-xs"
+                @keydown.escape.window="payslipOpen = false" role="dialog" aria-modal="true" aria-label="Payslip preview">
+                <div @click.outside="payslipOpen = false"
+                    class="pos-animate-in flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
+                    <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
+                        <div>
+                            <h3 class="text-sm font-bold text-slate-900">Payslip &mdash; {{ $data[0]->order_code }}</h3>
+                            <p class="text-xs text-slate-500">{{ $paymentHistory->payment_method }} &middot; {{ number_format((float) ($paymentHistory->total_amt ?? 0)) }} MMK</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <a href="{{ $payslipUrl }}" target="_blank" rel="noopener"
+                                class="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-emerald-50 hover:text-emerald-700">
+                                Open in new tab
+                            </a>
+                            <button type="button" @click="payslipOpen = false"
+                                class="cursor-pointer rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700" aria-label="Close preview">
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex-1 overflow-auto bg-slate-50 p-4">
+                        <img src="{{ $payslipUrl }}" alt="Payslip full preview" class="mx-auto max-h-[75vh] w-auto rounded-xl object-contain shadow-xs ring-1 ring-slate-200">
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 @endsection
 
@@ -157,44 +212,69 @@
         const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
 
         document.getElementById('btn-confirm')?.addEventListener('click', async function () {
+            const origText = this.textContent;
             this.disabled = true;
-            const res = await fetch('{{ route('orderConfirm') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                },
-                body: JSON.stringify({ order_code: orderCode }),
-            });
+            this.textContent = 'Confirming...';
+            try {
+                const res = await fetch('{{ route('orderConfirm') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({ order_code: orderCode }),
+                });
 
-            if (res.ok) {
-                location.href = '{{ route('orderList') }}';
-            } else {
-                const err = await res.json().catch(() => ({}));
-                alert(err.message || 'Unable to confirm order.');
+                if (res.ok) {
+                    location.href = '{{ route('orderList') }}';
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    window.posToast(err.message || 'Unable to confirm order.', 'error');
+                    this.disabled = false;
+                    this.textContent = origText;
+                }
+            } catch {
+                window.posToast('Network error while confirming order.', 'error');
                 this.disabled = false;
+                this.textContent = origText;
             }
         });
 
         document.getElementById('btn-cancel')?.addEventListener('click', async function () {
-            if (!confirm('Reject this order?')) return;
-            this.disabled = true;
-            const res = await fetch('{{ route('orderCancel') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                },
-                body: JSON.stringify({ orderCode: orderCode }),
+            const confirmed = await window.posConfirm({
+                title: 'Reject Order?',
+                message: `Reject order ${orderCode}? The customer will see this order as rejected.`,
+                confirmLabel: 'Reject Order',
+                tone: 'danger',
             });
+            if (!confirmed) return;
 
-            if (res.ok) {
-                location.href = '{{ route('orderList') }}';
-            } else {
-                alert('Unable to reject order.');
+            const origText = this.textContent;
+            this.disabled = true;
+            this.textContent = 'Rejecting...';
+            try {
+                const res = await fetch('{{ route('orderCancel') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({ orderCode: orderCode }),
+                });
+
+                if (res.ok) {
+                    location.href = '{{ route('orderList') }}';
+                } else {
+                    window.posToast('Unable to reject order.', 'error');
+                    this.disabled = false;
+                    this.textContent = origText;
+                }
+            } catch {
+                window.posToast('Network error while rejecting order.', 'error');
                 this.disabled = false;
+                this.textContent = origText;
             }
         });
     </script>

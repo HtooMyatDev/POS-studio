@@ -120,7 +120,13 @@
             document.querySelectorAll('#productTable tbody tr').forEach((row) => {
                 const price = Number(row.dataset.price);
                 const qtyInput = row.querySelector('.qty');
-                const qty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+                const max = parseInt(qtyInput.max, 10) || 999;
+                let qty = parseInt(qtyInput.value, 10) || 1;
+                if (qty > max) {
+                    qty = max;
+                    window.posToast(`Only ${max} available in stock.`, 'info');
+                }
+                qty = Math.max(1, qty);
                 qtyInput.value = qty;
                 const line = price * qty;
                 row.querySelector('.line-total').textContent = formatMmk(line);
@@ -134,7 +140,12 @@
             const qtyInput = row.querySelector('.qty');
             row.querySelector('.btn-plus')?.addEventListener('click', () => {
                 const max = parseInt(qtyInput.max, 10) || 999;
-                qtyInput.value = Math.min(max, (parseInt(qtyInput.value, 10) || 1) + 1);
+                const current = parseInt(qtyInput.value, 10) || 1;
+                if (current >= max) {
+                    window.posToast(`Only ${max} available in stock.`, 'info');
+                    return;
+                }
+                qtyInput.value = current + 1;
                 recalcTotals();
             });
             row.querySelector('.btn-minus')?.addEventListener('click', () => {
@@ -143,17 +154,31 @@
             });
             qtyInput?.addEventListener('change', recalcTotals);
 
-            row.querySelector('.btn-remove')?.addEventListener('click', async () => {
-                const res = await fetch('{{ route('deleteCart') }}', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'Accept': 'application/json',
-                        'X-CSRF-TOKEN': csrfToken,
-                    },
-                    body: JSON.stringify({ cartId: Number(row.dataset.cartId) }),
-                });
-                if (res.ok) location.reload();
+            row.querySelector('.btn-remove')?.addEventListener('click', async function () {
+                this.disabled = true;
+                row.classList.add('opacity-50');
+                try {
+                    const res = await fetch('{{ route('deleteCart') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': csrfToken,
+                        },
+                        body: JSON.stringify({ cartId: Number(row.dataset.cartId) }),
+                    });
+                    if (res.ok) {
+                        location.reload();
+                    } else {
+                        row.classList.remove('opacity-50');
+                        this.disabled = false;
+                        window.posToast('Could not remove item. Please try again.', 'error');
+                    }
+                } catch {
+                    row.classList.remove('opacity-50');
+                    this.disabled = false;
+                    window.posToast('Network error while removing item.', 'error');
+                }
             });
         });
 
@@ -166,23 +191,36 @@
                 });
             });
 
+            const origHtml = this.innerHTML;
             this.disabled = true;
-            const res = await fetch('{{ route('product#store#cart') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Accept': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken,
-                },
-                body: JSON.stringify({ items }),
-            });
+            this.classList.add('opacity-80', 'cursor-wait');
+            this.innerHTML = '<span class="inline-flex items-center gap-2"><svg class="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-30" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"/><path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v3a5 5 0 0 0-5 5H4z"/></svg><span>Preparing checkout...</span></span>';
 
-            if (res.ok) {
-                location.href = '{{ route('product#payment') }}';
-            } else {
-                const err = await res.json().catch(() => ({}));
-                alert(err.message || 'Unable to proceed to checkout.');
+            try {
+                const res = await fetch('{{ route('product#store#cart') }}', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': csrfToken,
+                    },
+                    body: JSON.stringify({ items }),
+                });
+
+                if (res.ok) {
+                    location.href = '{{ route('product#payment') }}';
+                } else {
+                    const err = await res.json().catch(() => ({}));
+                    window.posToast(err.message || 'Unable to proceed to checkout.', 'error');
+                    this.disabled = false;
+                    this.classList.remove('opacity-80', 'cursor-wait');
+                    this.innerHTML = origHtml;
+                }
+            } catch {
+                window.posToast('Network error while preparing checkout.', 'error');
                 this.disabled = false;
+                this.classList.remove('opacity-80', 'cursor-wait');
+                this.innerHTML = origHtml;
             }
         });
     </script>

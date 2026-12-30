@@ -16,14 +16,15 @@
             <form action="{{ route('createProduct') }}" method="POST" enctype="multipart/form-data" class="mt-6 space-y-5">
                 @csrf
 
-                <div class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-5 sm:flex-row">
+                <div data-dropzone class="flex flex-col items-center gap-4 rounded-xl border border-dashed border-slate-300 bg-slate-50/50 p-5 transition sm:flex-row">
                     <img src="{{ asset('master/images.png') }}" id="output" alt="Preview"
                         class="h-28 w-28 shrink-0 rounded-xl bg-white object-cover ring-1 ring-slate-200">
                     <div class="w-full space-y-2 text-center sm:text-left">
                         <label for="photo" class="block text-sm font-semibold text-slate-700">Product Image</label>
                         <input id="photo" type="file" name="photo" accept="image/*" onchange="loadFile(event)"
                             class="block w-full text-sm text-slate-600 file:mr-3 file:cursor-pointer file:rounded-lg file:border-0 file:bg-emerald-50 file:px-3.5 file:py-2 file:text-xs file:font-semibold file:text-emerald-700 hover:file:bg-emerald-100">
-                        <p class="text-xs text-slate-400">PNG, JPG, or WEBP up to 4MB.</p>
+                        <p class="text-xs text-slate-400">Drag &amp; drop an image here or browse &mdash; PNG, JPG, or WEBP up to 4MB.</p>
+                        <p id="file-name-label" class="text-xs font-medium text-emerald-700"></p>
                         @error('photo')
                             <p class="text-xs font-medium text-red-600">{{ $message }}</p>
                         @enderror
@@ -75,9 +76,12 @@
                     </div>
                 </div>
 
-                <div>
-                    <label for="description" class="mb-1.5 block text-sm font-medium text-slate-700">Description</label>
-                    <textarea id="description" name="description" rows="4" placeholder="Describe the product..."
+                <div x-data="{ count: {{ mb_strlen((string) old('description', '')) }} }">
+                    <div class="mb-1.5 flex items-center justify-between">
+                        <label for="description" class="block text-sm font-medium text-slate-700">Description</label>
+                        <span class="text-xs font-medium" :class="count >= 1900 ? 'text-amber-600' : 'text-slate-400'" x-text="count + ' / 2000'"></span>
+                    </div>
+                    <textarea id="description" name="description" rows="4" maxlength="2000" @input="count = $el.value.length" placeholder="Describe the product..."
                         class="block w-full rounded-xl border-0 bg-slate-50/70 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 ring-1 ring-inset transition focus:bg-white focus:ring-2 focus:ring-inset @error('description') ring-red-400 focus:ring-red-500 @else ring-slate-200 focus:ring-emerald-600 @enderror">{{ old('description') }}</textarea>
                     @error('description')
                         <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
