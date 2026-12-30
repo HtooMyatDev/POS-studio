@@ -3,14 +3,17 @@
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\SocialController;
+use App\Http\Controllers\User\ProductController as UserProductController;
+use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
 
 require __DIR__ . '/user.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/admin.php';
 
-Route::get('/', [AuthenticatedSessionController::class, 'create'])
-    ->middleware('guest');
+Route::get('/', [UserController::class, 'userHome'])->name('userHome');
+Route::get('/shop', [UserController::class, 'userHome'])->name('shop');
+Route::get('/product/{id}', [UserProductController::class, 'detail'])->name('product#detail');
 
 Route::get('/dashboard', [AuthenticatedSessionController::class, 'dashboard'])
     ->middleware('auth')

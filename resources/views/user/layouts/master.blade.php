@@ -21,6 +21,8 @@
 
     @php
         $cartCount = $cartCount ?? 0;
+        $isCustomer = Auth::check() && Auth::user()->role === 'user';
+        $isStaff = Auth::check() && in_array(Auth::user()->role, ['admin', 'superadmin'], true);
     @endphp
 
     {{-- Navbar --}}
@@ -44,66 +46,118 @@
             {{-- Desktop Nav --}}
             <nav class="hidden items-center gap-1 md:flex">
                 <a href="{{ route('userHome') }}" data-prefetch
-                    class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('userHome', 'product#detail') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                    class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('userHome', 'shop', 'product#detail') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
                     Shop
                 </a>
-                <a href="{{ route('cart') }}" data-prefetch
-                    class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('cart', 'product#payment') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-                    Cart
-                </a>
-                <a href="{{ route('product#orderList') }}" data-prefetch
-                    class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('product#orderList') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-                    Orders
-                </a>
-                <a href="{{ route('contact#page') }}" data-prefetch
-                    class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('contact#page') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
-                    Contact
-                </a>
+                @if ($isCustomer)
+                    <a href="{{ route('cart') }}" data-prefetch
+                        class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('cart', 'product#payment') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        Cart
+                    </a>
+                    <a href="{{ route('product#orderList') }}" data-prefetch
+                        class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('product#orderList') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        Orders
+                    </a>
+                    <a href="{{ route('contact#page') }}" data-prefetch
+                        class="rounded-xl px-3.5 py-2 text-sm font-medium transition {{ request()->routeIs('contact#page') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900' }}">
+                        Contact
+                    </a>
+                @elseif ($isStaff)
+                    <a href="{{ route('adminHome') }}" data-prefetch
+                        class="rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900">
+                        Admin Console
+                    </a>
+                @endif
             </nav>
 
             {{-- Right Actions --}}
             <div class="flex items-center gap-2.5">
-                {{-- Cart Icon --}}
-                <a href="{{ route('cart') }}" data-prefetch
-                    class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 ring-1 ring-slate-200/80 transition hover:bg-slate-50 hover:text-slate-900"
-                    aria-label="Shopping cart">
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                    @if ($cartCount > 0)
-                        <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
-                            {{ $cartCount }}
-                        </span>
-                    @endif
-                </a>
+                @guest
+                    <a href="{{ route('login') }}" data-prefetch
+                        class="hidden rounded-xl bg-white px-4 py-2 text-sm font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:text-slate-900 sm:inline-flex">
+                        Sign in
+                    </a>
+                    <a href="{{ route('register') }}" data-prefetch
+                        class="inline-flex items-center rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                        Create account
+                    </a>
+                @elseif ($isCustomer)
+                    {{-- Cart Icon --}}
+                    <a href="{{ route('cart') }}" data-prefetch
+                        class="relative flex h-10 w-10 items-center justify-center rounded-xl text-slate-600 ring-1 ring-slate-200/80 transition hover:bg-slate-50 hover:text-slate-900"
+                        aria-label="Shopping cart">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                        @if ($cartCount > 0)
+                            <span class="absolute -top-1 -right-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white ring-2 ring-white">
+                                {{ $cartCount }}
+                            </span>
+                        @endif
+                    </a>
 
-                {{-- User Dropdown --}}
-                <div class="relative hidden md:block" @click.outside="profileOpen = false">
-                    <button type="button" @click="profileOpen = !profileOpen"
-                        class="flex cursor-pointer items-center gap-2 rounded-xl p-1 pr-2.5 ring-1 ring-slate-200/80 transition hover:bg-slate-50">
-                        <img class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200"
-                            src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
-                            alt="{{ Auth::user()->name }}">
-                        <span class="max-w-28 truncate text-sm font-medium text-slate-800">{{ Auth::user()->name ?? Auth::user()->nickname }}</span>
-                        <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
-                    </button>
+                    {{-- User Dropdown --}}
+                    <div class="relative hidden md:block" @click.outside="profileOpen = false">
+                        <button type="button" @click="profileOpen = !profileOpen"
+                            class="flex cursor-pointer items-center gap-2 rounded-xl p-1 pr-2.5 ring-1 ring-slate-200/80 transition hover:bg-slate-50">
+                            <img class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200"
+                                src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
+                                alt="{{ Auth::user()->name }}">
+                            <span class="max-w-28 truncate text-sm font-medium text-slate-800">{{ Auth::user()->name ?? Auth::user()->nickname }}</span>
+                            <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
 
-                    <div x-show="profileOpen" x-transition x-cloak
-                        class="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-200">
-                        <div class="border-b border-slate-100 px-4 py-2">
-                            <p class="truncate text-sm font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</p>
-                            <p class="truncate text-xs text-slate-500">{{ Auth::user()->email }}</p>
+                        <div x-show="profileOpen" x-transition x-cloak
+                            class="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-200">
+                            <div class="border-b border-slate-100 px-4 py-2">
+                                <p class="truncate text-sm font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</p>
+                                <p class="truncate text-xs text-slate-500">{{ Auth::user()->email }}</p>
+                            </div>
+                            <a href="{{ route('profile#detail') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">My Profile</a>
+                            <a href="{{ route('product#orderList') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">My Orders</a>
+                            <a href="{{ route('profile#password#changePage') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Change Password</a>
+                            <div class="my-1 border-t border-slate-100"></div>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full cursor-pointer px-4 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">
+                                    Sign out
+                                </button>
+                            </form>
                         </div>
-                        <a href="{{ route('profile#detail') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">My Profile</a>
-                        <a href="{{ route('product#orderList') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">My Orders</a>
-                        <a href="{{ route('profile#password#changePage') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Change Password</a>
-                        <div class="my-1 border-t border-slate-100"></div>
-                        <form action="{{ route('logout') }}" method="POST">
-                            @csrf
-                            <button type="submit" class="w-full cursor-pointer px-4 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">
-                                Sign out
-                            </button>
-                        </form>
                     </div>
-                </div>
+                @elseif ($isStaff)
+                    <a href="{{ route('adminHome') }}" data-prefetch
+                        class="hidden items-center rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 sm:inline-flex">
+                        Admin Console
+                    </a>
+
+                    {{-- Staff Dropdown --}}
+                    <div class="relative hidden md:block" @click.outside="profileOpen = false">
+                        <button type="button" @click="profileOpen = !profileOpen"
+                            class="flex cursor-pointer items-center gap-2 rounded-xl p-1 pr-2.5 ring-1 ring-slate-200/80 transition hover:bg-slate-50">
+                            <img class="h-8 w-8 rounded-lg object-cover ring-1 ring-slate-200"
+                                src="{{ \App\Support\Media::url(Auth::user()->profile, 'profile', 'admin/img/undraw_profile.svg') }}"
+                                alt="{{ Auth::user()->name }}">
+                            <span class="max-w-28 truncate text-sm font-medium text-slate-800">{{ Auth::user()->name ?? Auth::user()->nickname }}</span>
+                            <svg class="h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+
+                        <div x-show="profileOpen" x-transition x-cloak
+                            class="absolute right-0 mt-2 w-52 overflow-hidden rounded-2xl bg-white py-1.5 shadow-lg ring-1 ring-slate-200">
+                            <div class="border-b border-slate-100 px-4 py-2">
+                                <p class="truncate text-sm font-semibold text-slate-900">{{ Auth::user()->name ?? Auth::user()->nickname }}</p>
+                                <p class="truncate text-xs text-emerald-600 uppercase">{{ Auth::user()->role }}</p>
+                            </div>
+                            <a href="{{ route('adminHome') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Admin Console</a>
+                            <a href="{{ route('accountProfile') }}" data-prefetch class="block px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">Account Profile</a>
+                            <div class="my-1 border-t border-slate-100"></div>
+                            <form action="{{ route('logout') }}" method="POST">
+                                @csrf
+                                <button type="submit" class="w-full cursor-pointer px-4 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50">
+                                    Sign out
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                @endguest
 
                 {{-- Mobile Menu Toggle --}}
                 <button type="button" @click="mobileOpen = !mobileOpen"
@@ -118,19 +172,29 @@
         {{-- Mobile Menu --}}
         <div x-show="mobileOpen" x-transition x-cloak class="border-t border-slate-200 bg-white px-4 py-4 md:hidden">
             <div class="space-y-1">
-                <a href="{{ route('userHome') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('userHome') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Shop</a>
-                <a href="{{ route('cart') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('cart') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Cart ({{ $cartCount }})</a>
-                <a href="{{ route('product#orderList') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('product#orderList') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Orders</a>
-                <a href="{{ route('contact#page') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('contact#page') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Contact</a>
-                <a href="{{ route('profile#detail') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Profile</a>
-                <a href="{{ route('profile#password#changePage') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Change Password</a>
+                <a href="{{ route('userHome') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('userHome', 'shop') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Shop</a>
+                @if ($isCustomer)
+                    <a href="{{ route('cart') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('cart') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Cart ({{ $cartCount }})</a>
+                    <a href="{{ route('product#orderList') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('product#orderList') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Orders</a>
+                    <a href="{{ route('contact#page') }}" class="block rounded-xl px-3 py-2 text-sm font-medium {{ request()->routeIs('contact#page') ? 'bg-emerald-50 text-emerald-700' : 'text-slate-700 hover:bg-slate-50' }}">Contact</a>
+                    <a href="{{ route('profile#detail') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Profile</a>
+                    <a href="{{ route('profile#password#changePage') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Change Password</a>
+                @elseif ($isStaff)
+                    <a href="{{ route('adminHome') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Admin Console</a>
+                    <a href="{{ route('accountProfile') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Account Profile</a>
+                @else
+                    <a href="{{ route('login') }}" class="block rounded-xl px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">Sign in</a>
+                    <a href="{{ route('register') }}" class="block rounded-xl bg-emerald-50 px-3 py-2 text-sm font-semibold text-emerald-700">Create account</a>
+                @endif
             </div>
-            <form action="{{ route('logout') }}" method="POST" class="mt-3 border-t border-slate-100 pt-3">
-                @csrf
-                <button type="submit" class="w-full cursor-pointer rounded-xl bg-red-50 px-3 py-2 text-left text-sm font-medium text-red-600">
-                    Sign out
-                </button>
-            </form>
+            @auth
+                <form action="{{ route('logout') }}" method="POST" class="mt-3 border-t border-slate-100 pt-3">
+                    @csrf
+                    <button type="submit" class="w-full cursor-pointer rounded-xl bg-red-50 px-3 py-2 text-left text-sm font-medium text-red-600">
+                        Sign out
+                    </button>
+                </form>
+            @endauth
         </div>
     </header>
 
@@ -149,9 +213,16 @@
             </div>
             <div class="flex items-center gap-5 text-xs font-medium">
                 <a href="{{ route('userHome') }}" class="hover:text-emerald-600">Shop</a>
-                <a href="{{ route('cart') }}" class="hover:text-emerald-600">Cart</a>
-                <a href="{{ route('product#orderList') }}" class="hover:text-emerald-600">Orders</a>
-                <a href="{{ route('contact#page') }}" class="hover:text-emerald-600">Contact</a>
+                @if ($isCustomer)
+                    <a href="{{ route('cart') }}" class="hover:text-emerald-600">Cart</a>
+                    <a href="{{ route('product#orderList') }}" class="hover:text-emerald-600">Orders</a>
+                    <a href="{{ route('contact#page') }}" class="hover:text-emerald-600">Contact</a>
+                @elseif ($isStaff)
+                    <a href="{{ route('adminHome') }}" class="hover:text-emerald-600">Admin Console</a>
+                @else
+                    <a href="{{ route('login') }}" class="hover:text-emerald-600">Sign in</a>
+                    <a href="{{ route('register') }}" class="hover:text-emerald-600">Create account</a>
+                @endif
             </div>
         </div>
     </footer>

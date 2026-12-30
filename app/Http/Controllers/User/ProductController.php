@@ -77,9 +77,13 @@ class ProductController extends Controller
             ->map(fn ($value) => (float) $value)
             ->avg() ?? 0);
         $ratingCount = Rating::where('product_id', $id)->count();
-        $userRating = Rating::where('product_id', $id)->where('user_id', Auth::id())->value('count');
+        $userRating = Auth::check()
+            ? Rating::where('product_id', $id)->where('user_id', Auth::id())->value('count')
+            : null;
 
-        $this->actionLog($id, 'seen');
+        if (Auth::check()) {
+            $this->actionLog($id, 'seen');
+        }
 
         $views = ActionLog::where('product_id', $id)->where('action', 'seen')->count();
 

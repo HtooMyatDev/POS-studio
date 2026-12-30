@@ -66,31 +66,57 @@
                     </div>
 
                     <div class="mt-8 space-y-4 border-t border-slate-100 pt-6">
-                        <form action="{{ route('addToCart') }}" method="POST" class="flex flex-wrap items-center gap-3">
-                            @csrf
-                            <input type="hidden" name="productId" value="{{ $data->id }}">
+                        @if (Auth::check() && Auth::user()->role === 'user')
+                            <form action="{{ route('addToCart') }}" method="POST" class="flex flex-wrap items-center gap-3">
+                                @csrf
+                                <input type="hidden" name="productId" value="{{ $data->id }}">
 
-                            <div class="inline-flex items-center rounded-xl bg-slate-50 ring-1 ring-slate-200">
-                                <button type="button" @click="qty = Math.max(1, qty - 1)"
-                                    class="cursor-pointer px-3.5 py-2.5 text-slate-600 hover:text-slate-900" aria-label="Decrease quantity">&minus;</button>
-                                <input type="number" name="quantity" x-model="qty" min="1" max="{{ max(1, $data->stock) }}"
-                                    class="w-14 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 focus:ring-0">
-                                <button type="button" @click="qty = Math.min({{ max(1, $data->stock) }}, qty + 1)"
-                                    class="cursor-pointer px-3.5 py-2.5 text-slate-600 hover:text-slate-900" aria-label="Increase quantity">+</button>
-                            </div>
+                                <div class="inline-flex items-center rounded-xl bg-slate-50 ring-1 ring-slate-200">
+                                    <button type="button" @click="qty = Math.max(1, qty - 1)"
+                                        class="cursor-pointer px-3.5 py-2.5 text-slate-600 hover:text-slate-900" aria-label="Decrease quantity">&minus;</button>
+                                    <input type="number" name="quantity" x-model="qty" min="1" max="{{ max(1, $data->stock) }}"
+                                        class="w-14 border-0 bg-transparent text-center text-sm font-semibold text-slate-900 focus:ring-0">
+                                    <button type="button" @click="qty = Math.min({{ max(1, $data->stock) }}, qty + 1)"
+                                        class="cursor-pointer px-3.5 py-2.5 text-slate-600 hover:text-slate-900" aria-label="Increase quantity">+</button>
+                                </div>
 
-                            <button type="submit" @disabled($data->stock <= 0)
-                                class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300">
-                                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
-                                Add to Cart
+                                <button type="submit" @disabled($data->stock <= 0)
+                                    class="flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                    Add to Cart
+                                </button>
+                            </form>
+
+                            <button type="button" @click="rateOpen = true"
+                                class="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-emerald-600">
+                                <svg class="h-4 w-4 text-amber-400 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                {{ $userRating ? 'Update your rating (' . $userRating . '/5)' : 'Rate this product' }}
                             </button>
-                        </form>
+                        @elseif (Auth::check())
+                            <a href="{{ route('updatePage', $data->id) }}"
+                                class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                                Edit in Admin Console
+                            </a>
+                        @else
+                            @if ($data->stock <= 0)
+                                <button type="button" disabled
+                                    class="flex w-full cursor-not-allowed items-center justify-center rounded-xl bg-slate-200 px-6 py-3 text-sm font-semibold text-slate-500">
+                                    Out of Stock
+                                </button>
+                            @else
+                                <a href="{{ route('login') }}"
+                                    class="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                                    Sign in to Add to Cart
+                                </a>
+                            @endif
 
-                        <button type="button" @click="rateOpen = true"
-                            class="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-emerald-600">
-                            <svg class="h-4 w-4 text-amber-400 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-                            {{ $userRating ? 'Update your rating (' . $userRating . '/5)' : 'Rate this product' }}
-                        </button>
+                            <a href="{{ route('login') }}"
+                                class="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 transition hover:text-emerald-600">
+                                <svg class="h-4 w-4 text-amber-400 fill-amber-400" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                                Sign in to rate this product
+                            </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -130,7 +156,7 @@
                                     <p class="mt-1 text-sm text-slate-600">{{ $comment->message }}</p>
                                 </div>
                             </div>
-                            @if (Auth::id() === $comment->user_id)
+                            @if (Auth::check() && Auth::id() === $comment->user_id)
                                 <a href="{{ route('comment#delete', $comment->comment_id) }}"
                                     data-pos-confirm="Delete your review? This cannot be undone."
                                     data-pos-confirm-title="Delete Review?"
@@ -145,20 +171,31 @@
                     @endforelse
                 </div>
 
-                <form action="{{ route('post#comment') }}" method="POST" class="mt-6 border-t border-slate-100 pt-6">
-                    @csrf
-                    <input type="hidden" name="productID" value="{{ $data->id }}">
-                    <label for="message" class="mb-2 block text-sm font-semibold text-slate-900">Write a Review</label>
-                    <textarea id="message" name="message" rows="3" placeholder="Share your experience with this product..."
-                        class="block w-full rounded-xl border-0 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 ring-1 ring-inset transition focus:bg-white focus:ring-2 focus:ring-inset @error('message') ring-red-400 focus:ring-red-500 @else ring-slate-200 focus:ring-emerald-600 @enderror">{{ old('message') }}</textarea>
-                    @error('message')
-                        <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
-                    @enderror
-                    <button type="submit"
-                        class="mt-3 cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">
-                        Post Review
-                    </button>
-                </form>
+                @if (Auth::check() && Auth::user()->role === 'user')
+                    <form action="{{ route('post#comment') }}" method="POST" class="mt-6 border-t border-slate-100 pt-6">
+                        @csrf
+                        <input type="hidden" name="productID" value="{{ $data->id }}">
+                        <label for="message" class="mb-2 block text-sm font-semibold text-slate-900">Write a Review</label>
+                        <textarea id="message" name="message" rows="3" placeholder="Share your experience with this product..."
+                            class="block w-full rounded-xl border-0 bg-slate-50 px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 ring-1 ring-inset transition focus:bg-white focus:ring-2 focus:ring-inset @error('message') ring-red-400 focus:ring-red-500 @else ring-slate-200 focus:ring-emerald-600 @enderror">{{ old('message') }}</textarea>
+                        @error('message')
+                            <p class="mt-1.5 text-xs font-medium text-red-600">{{ $message }}</p>
+                        @enderror
+                        <button type="submit"
+                            class="mt-3 cursor-pointer rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700">
+                            Post Review
+                        </button>
+                    </form>
+                @elseif (! Auth::check())
+                    <div class="mt-6 rounded-xl bg-slate-50 p-4 text-sm text-slate-600 ring-1 ring-slate-200/80">
+                        <a href="{{ route('login') }}" class="font-semibold text-emerald-600 hover:underline">Sign in</a>
+                        or
+                        <a href="{{ route('register') }}" class="font-semibold text-emerald-600 hover:underline">create an account</a>
+                        to write a review.
+                    </div>
+                @else
+                    <p class="mt-6 border-t border-slate-100 pt-4 text-xs text-slate-400">Reviews can be submitted from customer accounts.</p>
+                @endif
             </div>
         </div>
 
@@ -204,6 +241,7 @@
             </div>
         </div>
 
+        @if (Auth::check() && Auth::user()->role === 'user')
         {{-- Rating Modal --}}
         <div x-show="rateOpen" x-transition.opacity x-cloak
             class="fixed inset-0 z-50 flex items-center justify-center bg-slate-500/35 p-4 backdrop-blur-xs"
@@ -240,5 +278,6 @@
                 </div>
             </form>
         </div>
+        @endif
     </div>
 @endsection

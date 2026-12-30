@@ -26,7 +26,7 @@
             <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(rgba(16,185,129,0.12)_1px,transparent_1px)] [background-size:24px_24px]"></div>
 
             {{-- Brand mark --}}
-            <div class="relative z-10 flex items-center gap-3">
+            <a href="{{ route('userHome') }}" class="relative z-10 flex w-fit items-center gap-3 transition hover:opacity-85">
                 <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-xs">
                     <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
@@ -38,7 +38,7 @@
                     <span class="block text-lg font-bold tracking-tight text-slate-900">POS Studio</span>
                     <span class="block text-xs font-medium text-emerald-700">Point of Sale & Storefront</span>
                 </div>
-            </div>
+            </a>
 
             {{-- Headline & Feature highlights --}}
             <div class="relative z-10 my-auto max-w-lg py-12">
@@ -104,7 +104,7 @@
         {{-- Right Form Panel --}}
         <main class="flex flex-1 flex-col items-center justify-center px-6 py-10 sm:px-10 lg:col-span-7 xl:col-span-6">
             {{-- Mobile Brand Header --}}
-            <div class="mb-8 flex items-center gap-3 lg:hidden">
+            <a href="{{ route('userHome') }}" class="mb-8 flex items-center gap-3 transition hover:opacity-85 lg:hidden">
                 <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm">
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
@@ -116,10 +116,15 @@
                     <span class="block text-base font-bold tracking-tight text-slate-900">POS Studio</span>
                     <span class="block text-xs text-slate-500">Point of Sale & Storefront</span>
                 </div>
-            </div>
+            </a>
 
             <div class="w-full max-w-md">
                 @yield('content')
+                <p class="mt-5 text-center">
+                    <a href="{{ route('userHome') }}" class="text-sm font-medium text-slate-500 transition hover:text-emerald-600">
+                        &larr; Back to storefront
+                    </a>
+                </p>
             </div>
 
             <p class="mt-8 text-center text-xs text-slate-400 lg:hidden">

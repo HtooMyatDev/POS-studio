@@ -6,15 +6,10 @@ use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\RatingController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\User\ProductController;
 use App\Http\Controllers\User\ProfileController;
 
 Route::group(['prefix' => 'user', 'middleware' => ['auth', 'user']], function () {
-
-    Route::get('home', [UserController::class, 'userHome'])->name('userHome');
-
-
 
     Route::group(['prefix' => 'profile'], function () {
 
@@ -30,8 +25,6 @@ Route::group(['prefix' => 'user', 'middleware' => ['auth', 'user']], function ()
     });
 
     Route::group(['prefix' => 'product'], function () {
-
-        Route::get('detail/{id}', [ProductController::class, 'detail'])->name('product#detail');
 
         Route::post('store', [ProductController::class, 'storeCart'])->name('product#store#cart');
 

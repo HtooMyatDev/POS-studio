@@ -351,4 +351,40 @@ class PosWorkflowTest extends TestCase
             ->assertSee('No products match your filters')
             ->assertDontSee('No products available yet');
     }
+
+    public function test_guests_and_admins_can_browse_public_storefront_and_product_details(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $category = Category::create(['name' => 'Bakery']);
+        $product = Product::create([
+            'name' => 'Almond Croissant',
+            'price' => 3500,
+            'photo' => 'croissant.png',
+            'description' => 'Buttery flaky pastry',
+            'category_id' => $category->id,
+            'stock' => 8,
+        ]);
+
+        // Guest browsing
+        $this->get('/')->assertOk()->assertSee('Almond Croissant')->assertSee('Sign in');
+        $this->get('/shop')->assertOk()->assertSee('Almond Croissant');
+        $this->get('/product/' . $product->id)
+            ->assertOk()
+            ->assertSee('Almond Croissant')
+            ->assertSee('Sign in to Add to Cart');
+        $this->assertDatabaseCount('action_logs', 0);
+
+        // Protected actions still require login
+        $this->post(route('addToCart'), ['productId' => $product->id, 'quantity' => 1])
+            ->assertRedirect('/login');
+
+        // Admin previewing storefront
+        $this->actingAs($admin)->get('/')
+            ->assertOk()
+            ->assertSee('Admin Console')
+            ->assertSee('Almond Croissant');
+        $this->actingAs($admin)->get('/product/' . $product->id)
+            ->assertOk()
+            ->assertSee('Edit in Admin Console');
+    }
 }

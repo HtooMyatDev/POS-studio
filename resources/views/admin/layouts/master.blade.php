@@ -154,6 +154,13 @@
                 </div>
 
                 <div class="flex items-center gap-3">
+                    {{-- View Storefront --}}
+                    <a href="{{ route('userHome') }}" data-prefetch
+                        class="hidden items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-semibold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 hover:text-emerald-700 md:inline-flex">
+                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        <span>View Store</span>
+                    </a>
+
                     {{-- Quick Action --}}
                     <a href="{{ route('createProductPage') }}" data-prefetch
                         class="hidden items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 sm:inline-flex">

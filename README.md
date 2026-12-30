@@ -15,6 +15,7 @@ A modern **Point of Sale (POS) & Online Storefront** built with **Laravel 13**, 
 ## Features
 
 ### Storefront (Customer)
+- Publicly browsable storefront catalog at `/` (and `/shop`) and product detail pages at `/product/{id}` — sign-in is only prompted at cart, checkout, and reviews
 - Modern catalog with category filter pills, keyword search, price range filter, and safe sorting
 - Product detail pages with stock indicators, view counter, customer reviews, and interactive 5-star ratings
 - Shopping cart with live subtotal/delivery calculations and server-side total verification
@@ -247,22 +248,20 @@ Planned features and enhancements ordered by priority (highest importance and lo
 | 1 | **P1 — Quick Wins** | Production Google & Facebook OAuth Credentials | High | Low |
 | 2 | **P1 — Quick Wins** | Customer Order Detail View | High | Low |
 | 3 | **P1 — Quick Wins** | Top Viewed & Best-Selling Products Widget | High | Low |
-| 4 | **P1 — Quick Wins** | Public Guest Storefront Browsing | High | Low–Medium |
-| 5 | **P1 — Quick Wins** | Soft Deletes & CSRF `DELETE` Forms | High | Low–Medium |
-| 6 | **P2 — Growth** | Discounts & Promo Codes | High | Medium |
-| 7 | **P2 — Growth** | Dashboard Revenue & Category Charts | High | Medium |
-| 8 | **P2 — Growth** | CSV / Excel & PDF Export | High | Medium |
-| 9 | **P2 — Growth** | Order Notifications (Email / Telegram) | High | Medium |
-| 10 | **P3 — Core POS** | Inventory Stock History & Restock Audit Log | High | Medium–High |
-| 11 | **P3 — Core POS** | In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt | High | High |
-| 12 | **P4 — Storefront** | Wishlist / Save for Later | Medium | Medium |
-| 13 | **P4 — Storefront** | Product Variants (size, color, flavor) | Medium | High |
+| 4 | **P1 — Quick Wins** | Soft Deletes & CSRF `DELETE` Forms | High | Low–Medium |
+| 5 | **P2 — Growth** | Discounts & Promo Codes | High | Medium |
+| 6 | **P2 — Growth** | Dashboard Revenue & Category Charts | High | Medium |
+| 7 | **P2 — Growth** | CSV / Excel & PDF Export | High | Medium |
+| 8 | **P2 — Growth** | Order Notifications (Email / Telegram) | High | Medium |
+| 9 | **P3 — Core POS** | Inventory Stock History & Restock Audit Log | High | Medium–High |
+| 10 | **P3 — Core POS** | In-Store POS Cashier Terminal (`/admin/pos`) + Printable Receipt | High | High |
+| 11 | **P4 — Storefront** | Wishlist / Save for Later | Medium | Medium |
+| 12 | **P4 — Storefront** | Product Variants (size, color, flavor) | Medium | High |
 
 ### Priority 1 — Quick Wins (High Importance, Low–Medium Complexity)
 - [ ] **Production Google & Facebook OAuth Credentials** — configure `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` (`<APP_URL>/auth/google/callback`) and `FACEBOOK_CLIENT_ID`/`FACEBOOK_CLIENT_SECRET` (`<APP_URL>/auth/facebook/callback`)
 - [ ] **Customer Order Detail View** — click an order in **My Orders** to inspect line items, quantities, delivery address, and payment proof status
 - [ ] **Top Viewed & Best-Selling Products Widget** — surface the existing `action_logs` table (`seen`, `add to cart`, `comment`, `rating`) on the Admin Dashboard
-- [ ] **Public Guest Storefront Browsing** — allow visitors to browse `/shop` before signing in and prompt authentication only at cart/checkout
 - [ ] **Soft Deletes & CSRF `DELETE` Forms** — add `SoftDeletes` on `products`, `categories`, and `users` so deleting records preserves order history, and convert remaining `GET` delete links (`deleteCategory`, `productDelete`, `adminDelete`, etc.) to CSRF-protected `DELETE` forms
 
 ### Priority 2 — Growth Features (High Importance, Medium Complexity)

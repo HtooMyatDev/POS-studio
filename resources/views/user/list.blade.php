@@ -52,9 +52,19 @@
                 </div>
                 <p class="text-base font-semibold text-slate-900">No products available yet</p>
                 <p class="mx-auto mt-1 max-w-md text-sm text-slate-500">Our store catalog is currently empty. Please check back soon once new products are added.</p>
-                <a href="{{ route('contact#page') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
-                    Contact Store
-                </a>
+                @if (Auth::check() && in_array(Auth::user()->role, ['admin', 'superadmin'], true))
+                    <a href="{{ route('createProductPage') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                        Add First Product
+                    </a>
+                @elseif (Auth::check())
+                    <a href="{{ route('contact#page') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                        Contact Store
+                    </a>
+                @else
+                    <a href="{{ route('login') }}" class="mt-5 inline-flex rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-emerald-700">
+                        Sign in
+                    </a>
+                @endif
             </div>
         @else
         {{-- Category Pills --}}
@@ -204,16 +214,33 @@
 
                             <div class="mt-4 flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
                                 <span class="text-lg font-bold text-slate-900">{{ number_format($item->price) }} <span class="text-xs font-medium text-slate-500">MMK</span></span>
-                                <form action="{{ route('addToCart') }}" method="POST">
-                                    @csrf
-                                    <input type="hidden" name="productId" value="{{ $item->id }}">
-                                    <input type="hidden" name="quantity" value="1">
-                                    <button type="submit" @disabled($item->stock <= 0)
-                                        class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                                @if (Auth::check() && Auth::user()->role === 'user')
+                                    <form action="{{ route('addToCart') }}" method="POST">
+                                        @csrf
+                                        <input type="hidden" name="productId" value="{{ $item->id }}">
+                                        <input type="hidden" name="quantity" value="1">
+                                        <button type="submit" @disabled($item->stock <= 0)
+                                            class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300">
+                                            <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                            Add
+                                        </button>
+                                    </form>
+                                @elseif (Auth::check())
+                                    <a href="{{ route('updatePage', $item->id) }}"
+                                        class="inline-flex items-center rounded-xl bg-emerald-50 px-3.5 py-2 text-xs font-semibold text-emerald-700 ring-1 ring-emerald-200/80 transition hover:bg-emerald-100">
+                                        Edit
+                                    </a>
+                                @elseif ($item->stock <= 0)
+                                    <span class="inline-flex cursor-not-allowed items-center rounded-xl bg-slate-200 px-3.5 py-2 text-xs font-semibold text-slate-500">
+                                        Out of stock
+                                    </span>
+                                @else
+                                    <a href="{{ route('login') }}"
+                                        class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-emerald-700">
                                         <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
                                         Add
-                                    </button>
-                                </form>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </article>

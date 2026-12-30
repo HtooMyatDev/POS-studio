@@ -46,7 +46,8 @@ class AuthenticationTest extends TestCase
     public function test_guests_are_redirected_to_login_from_protected_routes(): void
     {
         $this->get('/admin/home')->assertRedirect('/login');
-        $this->get('/user/home')->assertRedirect('/login');
+        $this->get('/user/cart/cartPage')->assertRedirect('/login');
+        $this->get('/user/profile/detail')->assertRedirect('/login');
     }
 
     public function test_users_cannot_access_admin_routes(): void
